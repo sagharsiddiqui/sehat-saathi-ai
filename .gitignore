@@ -5,4 +5,5 @@ venv/
 .streamlit/secrets.toml
 .env
 data/*.db
+.pytest_cache/
 *.db
