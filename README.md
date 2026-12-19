@@ -28,6 +28,7 @@ Pak Angels Generative & Agentic AI Training — Cohort 12 Mid-Term Hackathon
 - 📊 Dashboard: foran refresh metrics, adherence, streak, refill warning, upcoming dose
 - 📈 Reports: sahi adherence math, per-medicine table, chart, CSV download
 - 🎬 One-click Demo Mode: sample patient + medicines + aaj ki doses
+- 👵 **Patient Mode (مریض موڈ)** — sidebar se mode switch: buzurg patient ke liye simple single screen. Sirf aaj ki doses baray Urdu cards mein (صبح/دوپہر/رات, dawa ka naam Urdu script mein, khane se pehle/baad, اگلی دوا highlighted), baray buttons: **🔊 آواز سنیں** (female Urdu voice), **✅ دوا لے لی**, **⏰ بعد میں یاد دلاؤ**, aur agli dose par bol kar confirmation. Koi table/settings/delete nahi. Caregiver Mode (نگہداشت موڈ) default hai, us mein saare tabs hain.
 
 ## اردو پہلے (Urdu-first) + خواتین کی آواز (Female voice)
 
@@ -99,7 +100,7 @@ python alert_worker.py
 
 1. App kholein (koi login nahi) → **One-Click Demo Mode** dabayein. (5s)
 2. **Prescription AI** → Sample Prescription → extraction, confidence, safety flags dikhayein → caregiver verify tick → Save. Agent panel mein checkmarks dikhayein. (25s)
-3. **خوراک (Dose Tracking)** → اردو آواز (female Urdu voice) sunayein — poora demo Urdu-first hai, buzurg patient ko samajh aana hi asal test hai → Demo Voice Simulation "Maine dawa le li" → dose Taken. (20s)
+3. Sidebar se **👵 مریض موڈ (Patient Mode)** on karein → buzurg ki simple screen: اگلی دوا bara Urdu card → **🔊 آواز سنیں** (female Urdu voice) sunayein → **✅ دوا لے لی** dabayein → "شاباش!" confirmation. Phir نگہداشت موڈ par wapas aayein. (20s)
 4. **🚨 Simulate Missed Dose** → reminder repeat → family laal alert → alert log → WhatsApp link → Family Acknowledge. (30s)
 5. **Reports** → adherence % aur CSV dikhayein. Aakhri line: "AI dose decide nahi karta, caregiver verify karta hai — aur dose miss ho to family ko khabar milti hai." (10s)
 
@@ -109,7 +110,7 @@ python alert_worker.py
 python -m pytest tests/ -v
 ```
 
-DB logic, alert escalation (no duplicates), adherence math, worker overdue logic, aur Streamlit AppTest (open access + demo banner, demo mode, simulate missed dose, mark taken) cover hain.
+DB logic, alert escalation (no duplicates), adherence math, worker overdue logic, aur Streamlit AppTest (open access + demo banner, demo mode, simulate missed dose, mark taken, Patient Mode cards/mark-taken/snooze/empty state) cover hain.
 
 ## Project structure
 

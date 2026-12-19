@@ -15,7 +15,8 @@ from database import db
 from services.groq_service import get_secret, transcribe_audio
 from services.notification_service import alert_message, whatsapp_link
 from services.scheduler_service import check_due_and_escalate
-from services.speech_service import reminder_text, urdu_tts
+from services.speech_service import (dosage_urdu, medicine_name_urdu, reminder_text,
+                                     spoken_time_urdu, strength_urdu, urdu_tts)
 
 st.set_page_config(page_title="صحت ساتھی AI — Sehat Saathi AI", page_icon="💊", layout="wide")
 st.markdown("""<style>
@@ -37,6 +38,13 @@ div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p{font-family:
 div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] div{font-weight:800}
 div[data-testid="stMarkdownContainer"] p,div[data-testid="stCaptionContainer"] p,label p{font-weight:600;line-height:1.8}
 div[data-testid="stSidebar"] h2{line-height:2.2 !important}
+/* Patient Mode: huge simple cards for elderly users */
+.patient-card{direction:rtl;text-align:right;border:3px solid #2e7d32;border-radius:18px;padding:1rem 1.2rem;margin:0.6rem 0;background:rgba(46,125,50,0.06)}
+.patient-card.next{border-color:#e65100;background:rgba(230,81,0,0.10);box-shadow:0 0 0 3px rgba(230,81,0,0.25)}
+.patient-card.taken{border-color:#2e7d32;background:rgba(46,125,50,0.14)}
+.patient-med{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:2.3rem;line-height:2.4;font-weight:800}
+.patient-line{font-family:'Noto Naskh Arabic',serif;font-size:1.6rem;line-height:2.1;font-weight:700}
+.patient-status{font-family:'Noto Naskh Arabic',serif;font-size:1.5rem;line-height:2;font-weight:800}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
     st.markdown(f'<div class="{"urdu-big" if big else "urdu"}">{text}</div>',unsafe_allow_html=True)
@@ -72,24 +80,39 @@ coord = Coordinator(st.session_state)
 # Hackathon demo opens directly, winner-pattern style. Production version
 # needs per-user signup/login (e.g. Supabase Auth) before real patient data.
 
-# ---------- Sidebar: agent activity + demo ----------
+# ---------- Mode switch: Patient (elderly) vs Caregiver ----------
+MODE_PATIENT = "👵 مریض موڈ (Patient Mode)"
+MODE_CAREGIVER = "🧑‍⚕️ نگہداشت موڈ (Caregiver Mode)"
 with st.sidebar:
-    st.header("🤖 ایجنٹ سرگرمی (Live Agent Activity)")
-    activity = st.session_state.get("agent_activity", [])
-    if activity:
-        for item in activity[-12:]:
-            icon = "✅" if item["status"] == "done" else "⏳" if item["status"] == "working" else "⚠️"
-            st.write(f"{icon} **{item['agent']}** — {item['detail']}")
-    else:
-        st.write("No agent activity yet. Upload a prescription or simulate a missed dose.")
+    st.header("موڈ منتخب کریں (Choose Mode)")
+    app_mode = st.radio("موڈ (Mode)", [MODE_CAREGIVER, MODE_PATIENT], key="app_mode",
+                        label_visibility="collapsed")
+    st.caption("مریض موڈ buzurg patient ke liye simple screen hai. "
+               "Caregiver Mode mein saare tabs aur settings hain.")
     st.divider()
-    if st.button("🎬 ڈیمو شروع کریں (One-Click Demo Mode)", key="demo_mode_btn"):
-        pid = db.load_demo_data(con)
-        coord.log("Monitoring Agent", "done", "Demo patient and today's doses loaded.")
-        st.success(f"Demo mode loaded (Demo Patient ID {pid}).")
-        st.rerun()
-    st.caption("⚠️ Honest limitation: reminders/alerts need this app or the alert worker running. "
-               "Streamlit-only deployment cannot alert while it sleeps. Production fix: cloud DB + scheduled worker (see README).")
+
+# ---------- Sidebar: agent activity + demo (caregiver only) ----------
+with st.sidebar:
+    if app_mode == MODE_PATIENT:
+        st.caption("نگہداشت کے لیے اوپر سے نگہداشت موڈ منتخب کریں۔ "
+                   "(Switch to Caregiver Mode above for settings.)")
+    else:
+        st.header("🤖 ایجنٹ سرگرمی (Live Agent Activity)")
+        activity = st.session_state.get("agent_activity", [])
+        if activity:
+            for item in activity[-12:]:
+                icon = "✅" if item["status"] == "done" else "⏳" if item["status"] == "working" else "⚠️"
+                st.write(f"{icon} **{item['agent']}** — {item['detail']}")
+        else:
+            st.write("No agent activity yet. Upload a prescription or simulate a missed dose.")
+        st.divider()
+        if st.button("🎬 ڈیمو شروع کریں (One-Click Demo Mode)", key="demo_mode_btn"):
+            pid = db.load_demo_data(con)
+            coord.log("Monitoring Agent", "done", "Demo patient and today's doses loaded.")
+            st.success(f"Demo mode loaded (Demo Patient ID {pid}).")
+            st.rerun()
+        st.caption("⚠️ Honest limitation: reminders/alerts need this app or the alert worker running. "
+                   "Streamlit-only deployment cannot alert while it sleeps. Production fix: cloud DB + scheduled worker (see README).")
 
 st.title("💊 صحت ساتھی AI — Sehat Saathi AI")
 st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ — Verified schedule · Urdu voice · Voice confirmation · Family alert")
@@ -103,6 +126,111 @@ if not groq_key:
             "AI extraction/Whisper need the key in Streamlit secrets.")
 
 email_config = {k: secret(k) for k in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM")}
+
+# ---------- Patient Mode: simple elderly screen ----------
+def _patient_status_urdu(status):
+    return {"Taken": "✅ لے لی", "Skipped": "نہیں لی", "Snoozed": "⏰ باقی ہے",
+            "Unconfirmed": "⏰ باقی ہے", "Missed / Alerted": "⚠️ وقت گزر گیا — باقی ہے"}.get(status, "⏰ باقی ہے")
+
+def render_patient_mode():
+    patients = db.list_patients(con)
+    if not patients:
+        urdu("ابھی کوئی مریض شامل نہیں ہے۔", big=True)
+        urdu("نگہداشت کرنے والے سے کہیں: نگہداشت موڈ میں جا کر ڈیمو شروع کریں یا مریض شامل کریں۔")
+        st.caption("No patient yet. Caregiver: switch to Caregiver Mode and load Demo Mode or add a patient.")
+        return
+    if len(patients) > 1:
+        pid = st.selectbox("مریض منتخب کریں (Choose Patient)", [p["id"] for p in patients],
+                           format_func=lambda i: db.get_patient(con, i)["name"], key="patient_mode_pid")
+    else:
+        pid = patients[0]["id"]
+    patient = db.get_patient(con, pid)
+    urdu(f"السلام علیکم، {patient['name']}!", big=True)
+    urdu("یہ آپ کی آج کی دوائیں ہیں۔")
+    st.caption("Assalam-o-Alaikum! These are your medicines for today.")
+    doses = [d for d in db.list_doses(con) if d["patient_id"] == pid]
+    if not doses:
+        urdu("آج کوئی دوا نہیں ہے۔ آرام کریں۔", big=True)
+        urdu("اگر دوا ہونی چاہیے تو نگہداشت کرنے والے کو بتائیں۔")
+        st.caption("No doses today. Please tell your caregiver if a medicine is missing.")
+        return
+    pending = [d for d in doses if d["status"] in ("Unconfirmed", "Snoozed", "Missed / Alerted")]
+    next_id = pending[0]["id"] if pending else None
+    for d in doses:
+        is_next = d["id"] == next_id
+        is_taken = d["status"] == "Taken"
+        card_class = "patient-card" + (" next" if is_next else " taken" if is_taken else "")
+        med_urdu = medicine_name_urdu(d["medicine_name"])
+        strength = strength_urdu(d["strength"] or "")
+        dose_line = dosage_urdu(d["dosage"] or "")
+        food = timing_label(d["reminder_time"], d["instructions"])
+        when = spoken_time_urdu(d["reminder_time"])
+        heading = "⭐ اگلی دوا" if is_next else "آج کی دوا"
+        st.markdown(
+            f'<div class="{card_class}">'
+            f'<div class="patient-status">{heading} · {food}</div>'
+            f'<div class="patient-med">{med_urdu}</div>'
+            + (f'<div class="patient-line">طاقت: {strength}</div>' if strength else "")
+            + (f'<div class="patient-line">{dose_line}</div>' if dose_line else "")
+            + f'<div class="patient-line">وقت: {when}</div>'
+            f'<div class="patient-status">{_patient_status_urdu(d["status"])}</div>'
+            f'</div>', unsafe_allow_html=True)
+        st.caption(f"{d['medicine_name']} {d['strength'] or ''} · {d['reminder_time']} · {d['status']}")
+        if is_taken:
+            urdu("🎉 شاباش! دوا لے لی گئی۔", big=True)
+            continue
+        if d["status"] == "Skipped":
+            urdu("یہ دوا نہیں لی گئی۔ نگہداشت کرنے والے کو بتا دیا جائے گا۔")
+            continue
+        cols = st.columns(3)
+        if cols[0].button("🔊 آواز سنیں", key=f"patient_listen_{d['id']}", use_container_width=True):
+            text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "",
+                                 d["dosage"] or "", d["reminder_time"], d["instructions"] or "")
+            audio, note = urdu_tts(text)
+            urdu(text, big=True)
+            st.caption(note)
+            if audio:
+                st.audio(audio, format="audio/mp3")
+            coord.log("Reminder Agent", "done",
+                      f"Patient Mode Urdu voice reminder for dose #{d['id']}." if audio
+                      else "Patient Mode voice generation failed; text shown.")
+        if cols[1].button("✅ دوا لے لی", key=f"patient_taken_{d['id']}", use_container_width=True):
+            db.set_dose_status(con, d["id"], "Taken", "patient_mode")
+            coord.log("Monitoring Agent", "done", f"Patient Mode: dose #{d['id']} marked Taken.")
+            st.rerun()
+        if cols[2].button("⏰ بعد میں یاد دلاؤ", key=f"patient_snooze_{d['id']}", use_container_width=True):
+            db.snooze_dose(con, d["id"], 10)
+            coord.log("Reminder Agent", "done", f"Patient Mode: dose #{d['id']} snoozed 10 minutes.")
+            st.rerun()
+        if is_next:
+            st.divider()
+            urdu("🎙️ بول کر بھی بتا سکتے ہیں: «میں نے دوا لے لی»")
+            audio_in = st.audio_input("بولیں (Record your voice)", key=f"patient_voice_input_{d['id']}")
+            if st.button("آواز سمجھیں (Confirm by Voice)", key=f"patient_voice_confirm_{d['id']}"):
+                if audio_in is None:
+                    st.warning("پہلے آواز ریکارڈ کریں، یا اوپر والا بٹن دبائیں۔ "
+                               "(Record first, or use the button above.)")
+                else:
+                    result = transcribe_audio(audio_in.getvalue(), groq_key)
+                    status = interpret_confirmation(result["text"])
+                    st.caption(result["note"])
+                    if status == "Snoozed":
+                        db.snooze_dose(con, d["id"], 10)
+                        coord.log("Voice Assistant Agent", "done", "Patient Mode voice: snoozed.")
+                        st.rerun()
+                    elif status:
+                        db.set_dose_status(con, d["id"], status, "patient_mode_voice")
+                        coord.log("Voice Assistant Agent", "done", f"Patient Mode voice confirmation: {status}.")
+                        st.rerun()
+                    else:
+                        st.warning("آواز سمجھ نہیں آئی۔ براہ کرم بٹن دبائیں۔ "
+                                   "(Voice not understood — please use the button.)")
+
+if app_mode == MODE_PATIENT:
+    render_patient_mode()
+    st.caption("صحت ساتھی AI — دوا کا فیصلہ ڈاکٹر اور نگہداشت کرنے والا کرتا ہے، AI نہیں۔ "
+               "(AI does not decide doses.)")
+    st.stop()
 
 def simulate_missed():
     doses = [d for d in db.list_doses(con) if d["status"] in ("Unconfirmed", "Snoozed")]
