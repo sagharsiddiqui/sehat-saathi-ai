@@ -19,10 +19,24 @@ from services.speech_service import reminder_text, urdu_tts
 
 st.set_page_config(page_title="صحت ساتھی AI — Sehat Saathi AI", page_icon="💊", layout="wide")
 st.markdown("""<style>
-.urdu{direction:rtl;text-align:right;font-size:1.35rem;line-height:2.1;font-weight:600}
-.urdu-big{direction:rtl;text-align:right;font-size:1.9rem;line-height:2.2;font-weight:700}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
+/* Bold text throughout (user order): headings/tabs/buttons/labels/metrics 700,
+   patient big text 800 (Nastaliq max ~700, browser uses boldest), body 600.
+   Urdu typography: Nastaliq for headings/patient-facing big text (beautiful but
+   needs tall line-height so strokes are never clipped), Naskh for body/labels
+   (readable at small sizes). English keeps the default font via fallback stack. */
+.urdu{direction:rtl;text-align:right;font-family:'Noto Naskh Arabic',serif;font-size:1.4rem;line-height:2.1;font-weight:700;padding:0.15em 0}
+.urdu-big{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:2rem;line-height:2.4;font-weight:800;padding:0.3em 0;overflow:visible}
 .eng-sub{font-size:0.85rem;opacity:0.75}
-div[data-testid="stButton"] button{font-size:1.15rem;padding:0.7rem 1rem}
+h1,h2,h3{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',sans-serif !important;font-weight:700 !important;line-height:2.2 !important;padding:0.2em 0;overflow:visible}
+div[data-testid="stButton"] button{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.2rem;font-weight:700;line-height:1.9;padding:0.7rem 1rem;height:auto;min-height:3.2rem;white-space:normal;overflow:visible}
+div[data-testid="stButton"] button p{line-height:1.9;overflow:visible}
+div[data-testid="stTabs"] button{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.15rem;font-weight:700;line-height:1.9;height:auto;min-height:3rem;padding:0.5rem 0.8rem;white-space:normal;overflow:visible}
+div[data-testid="stTabs"] button p{line-height:1.9;overflow:visible}
+div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.1rem;font-weight:700;line-height:1.9;overflow:visible}
+div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] div{font-weight:800}
+div[data-testid="stMarkdownContainer"] p,div[data-testid="stCaptionContainer"] p,label p{font-weight:600;line-height:1.8}
+div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
     st.markdown(f'<div class="{"urdu-big" if big else "urdu"}">{text}</div>',unsafe_allow_html=True)
@@ -353,7 +367,7 @@ with tabs[4]:
             coord.log("Reminder Agent", "done", f"Dose #{d['id']} snoozed 10 minutes.")
             st.rerun()
         if cols[3].button(f"🔊 اردو آواز سنیں (Urdu Voice Reminder) #{d['id']}", key=f"voice_{d['id']}"):
-            text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "", d["dosage"] or "", d["reminder_time"])
+            text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "", d["dosage"] or "", d["reminder_time"], d["instructions"] or "")
             audio, note = urdu_tts(text)
             urdu(text, big=True); st.caption(note)
             if audio:

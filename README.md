@@ -32,7 +32,8 @@ Pak Angels Generative & Agentic AI Training — Cohort 12 Mid-Term Hackathon
 ## اردو پہلے (Urdu-first) + خواتین کی آواز (Female voice)
 
 - **Urdu is the core language:** primary UI labels Urdu script mein hain, chhota English subtitle saath hai. Patient-facing cards/buttons baray font mein hain. Urdu blocks RTL CSS se right-aligned hain (Streamlit RTL limited hai, is liye scoped CSS use hua hai).
-- **Voice:** Urdu voice reminder **female Pakistani Urdu voice `ur-PK-UzmaNeural`** (Microsoft Edge TTS, `edge-tts`) se banti hai. Agar network/service available na ho to gTTS Urdu fallback hai — wahan gender select nahi hota, app ye baat saaf likhti hai. Text card hamesha screen par rehta hai.
+- **Voice:** Urdu voice reminder **female Pakistani Urdu voice `ur-PK-UzmaNeural`** (Microsoft Edge TTS, `edge-tts`) se banti hai, **slow clear rate (-18%) aur volume +10%** ke saath taake buzurg asaani se samjhein. Reminder text chhoti paused Urdu sentences mein hota hai; medicine naam Urdu script mein bole jate hain (Paracetamol → پیراسیٹامول) aur strength/dose Urdu alfaaz mein (500 mg → پانچ سو ملی گرام، 1 tablet → ایک گولی). Agar network/service available na ho to gTTS Urdu fallback hai — wahan gender select nahi hota, app ye baat saaf likhti hai. Text card hamesha screen par rehta hai.
+- **Urdu fonts:** Google Fonts **Noto Nastaliq Urdu** headings/patient big text ke liye (line-height 2.4, text clip nahi hota) aur **Noto Naskh Arabic** body/labels/tabs/buttons ke liye.
 - **Voice confirmation** Urdu script aur Roman Urdu dono samajhta hai: «میں نے دوا لے لی», "kha li", "ho gaya", «نہیں لی», «بعد میں» (snooze).
 - Family alert message Urdu + English dono mein jata hai. Reports headings Urdu-first hain.
 - Note: gTTS/Edge TTS ki Urdu quality network aur service par munhasir hai — demo se pehle ek dafa sun kar check karein.

@@ -84,8 +84,8 @@ def test_urdu_voice_intents_and_texts():
     from services.speech_service import reminder_text, spoken_time_urdu, FEMALE_VOICE
     assert FEMALE_VOICE=="ur-PK-UzmaNeural"
     txt=reminder_text("Demo Patient","Paracetamol","500 mg","1 tablet","08:00")
-    assert "دوا کا وقت" in txt and "صبح 8 بجے" in txt
-    assert spoken_time_urdu("20:00")=="شام 8 بجے"
+    assert "دوا کا وقت" in txt and "صبح آٹھ بجے" in txt
+    assert spoken_time_urdu("20:00")=="شام آٹھ بجے"
     from services.notification_service import alert_message
     dose={"patient_name":"Demo Patient","medicine_name":"Paracetamol","strength":"500 mg","scheduled_at":"2026-12-20T08:00:00"}
     msg=alert_message(dose)
