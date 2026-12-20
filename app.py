@@ -138,8 +138,8 @@ with st.sidebar:
     st.header("موڈ منتخب کریں  |  Choose Mode")
     app_mode = st.radio("موڈ  |  Mode", [MODE_CAREGIVER, MODE_PATIENT], key="app_mode",
                         label_visibility="collapsed")
-    st.caption("مریض موڈ buzurg patient ke liye simple screen hai. "
-               "Caregiver Mode mein saare tabs aur settings hain.")
+    st.caption("مریض موڈ بزرگ مریض کے لیے سادہ اسکرین ہے۔\n\n"
+               "Patient Mode is a simple screen for elderly patients. Caregiver Mode has all tabs and settings.")
     st.divider()
 
 # ---------- Sidebar: agent activity + demo (caregiver only) ----------
@@ -426,15 +426,15 @@ with tabs[1]:
     with st.form("add_patient_form", clear_on_submit=True):
         name = st.text_input("مریض کا نام  |  Patient Name *", key="p_name")
         age = st.number_input("عمر  |  Age *", min_value=0, max_value=150, value=65, key="p_age")
-        gender = st.selectbox("Gender", ["", "Female", "Male", "Other"], key="p_gender")
-        conditions = st.text_input("Medical Conditions / Notes", key="p_conditions")
-        phone = st.text_input("Patient Phone", key="p_phone")
-        fam_name = st.text_input("Family Contact Name", key="p_fam_name")
-        fam_email = st.text_input("Family Email", key="p_fam_email")
-        fam_phone = st.text_input("Family WhatsApp Phone  |  with country code", key="p_fam_phone")
-        fam2_name = st.text_input("Second Family Contact Name  |  escalation", key="p_fam2_name")
-        fam2_email = st.text_input("Second Family Email", key="p_fam2_email")
-        fam2_phone = st.text_input("Second Family WhatsApp Phone", key="p_fam2_phone")
+        gender = st.selectbox("جنس  |  Gender", ["", "Female", "Male", "Other"], key="p_gender")
+        conditions = st.text_input("طبی معلومات / نوٹس  |  Medical Conditions / Notes", key="p_conditions")
+        phone = st.text_input("مریض کا فون  |  Patient Phone", key="p_phone")
+        fam_name = st.text_input("خاندان کے رابطے کا نام  |  Family Contact Name", key="p_fam_name")
+        fam_email = st.text_input("خاندان کا ای میل  |  Family Email", key="p_fam_email")
+        fam_phone = st.text_input("خاندان کا واٹس ایپ نمبر  |  Family WhatsApp Phone (with country code)", key="p_fam_phone")
+        fam2_name = st.text_input("دوسرے خاندان کے رابطے کا نام  |  Second Family Contact Name (escalation)", key="p_fam2_name")
+        fam2_email = st.text_input("دوسرا خاندان ای میل  |  Second Family Email", key="p_fam2_email")
+        fam2_phone = st.text_input("دوسرا خاندان واٹس ایپ نمبر  |  Second Family WhatsApp Phone", key="p_fam2_phone")
         if st.form_submit_button("محفوظ کریں  |  Save Patient"):
             try:
                 pid = db.add_patient(con, name, age, gender, conditions, phone, fam_name, fam_email,

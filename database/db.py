@@ -282,7 +282,8 @@ def adherence(con,now=None,due_only=False):
         rows=con.execute("SELECT status,COUNT(*) c FROM doses GROUP BY status").fetchall()
     counts={r["status"]:r["c"] for r in rows}
     taken=counts.get("Taken",0); total=sum(counts.values())
-    pct=round(100*taken/total,1) if total else 0.0
+    pct=round(100*taken/total,1) if total else 0
+    if pct==int(pct): pct=int(pct)
     return {"taken":taken,"total":total,"percent":pct,"counts":counts}
 def adherence_streak(con,now=None):
     now=now or now_pkt(); streak=0
