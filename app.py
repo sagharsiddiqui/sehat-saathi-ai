@@ -48,8 +48,8 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .emergency-box{direction:rtl;text-align:center;border:4px solid #c62828;border-radius:18px;padding:0.8rem;margin:1rem 0;background:rgba(198,40,40,0.10)}
 .emergency-box .patient-line{color:#c62828}
 button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
-.stApp{background:linear-gradient(180deg,#F5FAFA,#e0f2f1)} h1{color:#14532d}
-div[data-testid="stSidebar"]{background:linear-gradient(180deg,#F5FAFA,#e0f2f1);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important;color:white !important}
+.stApp{background:linear-gradient(135deg,#e0f7fa,#e8f5e9,#fff8e1)} h1{color:#14532d}
+div[data-testid="stSidebar"]{background:linear-gradient(135deg,#e0f7fa,#e8f5e9,#fff8e1);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important;color:white !important}
 div[data-testid="stTabs"] [data-baseweb="tab"]{border-radius:14px !important;background:#e0f2f1 !important;margin:0 4px !important;padding:0.8rem 1.2rem !important}
 div[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important;color:white !important;box-shadow:0 4px 12px rgba(14,124,134,.35)}
 div[data-testid="stDownloadButton"] button{border-radius:14px;background:linear-gradient(135deg,#00695c,#26a69a);color:white;font-weight:800;box-shadow:0 4px 14px rgba(20,83,45,.35)} div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#00838f,#26c6da);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px)}
