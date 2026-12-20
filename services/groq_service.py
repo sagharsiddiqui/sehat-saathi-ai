@@ -29,16 +29,63 @@ def _vision_call(prompt, mime, b64, api_key):
 def _parse_json(text):
     m=re.search(r"\{.*\}",text,re.S); return json.loads(m.group(0))
 
+
+MAX_UPLOAD_BYTES=15*1024*1024
+def prepare_image(file_bytes, filename):
+    """Validate + normalize any upload to JPEG bytes. Returns (bytes, error).
+    Handles: PDF (first page), HEIC/unsupported/corrupt/empty/oversize with
+    clear errors, EXIF rotation, transparency, huge images resized."""
+    if not file_bytes:
+        return None, "File khaali hai (0 bytes).\n\nThe file is empty. Please upload a clear prescription photo."
+    if len(file_bytes)>MAX_UPLOAD_BYTES:
+        return None, "File bahut bari hai (15 MB se zyada).\n\nFile is too large (over 15 MB). Please upload a smaller photo."
+    name=(filename or "").lower()
+    if name.endswith(".pdf") or file_bytes[:4]==b"%PDF":
+        try:
+            import fitz
+            doc=fitz.open(stream=file_bytes,filetype="pdf")
+            if doc.page_count==0:
+                return None, "PDF mein koi page nahi hai.\n\nThis PDF has no pages."
+            page=doc[0]
+            pix=page.get_pixmap(dpi=200)
+            return pix.tobytes("jpeg"), None
+        except Exception:
+            return None, "PDF parhi nahi ja saki.\n\nCould not read this PDF. Please upload a photo (JPG/PNG) of the prescription instead."
+    if name.endswith((".heic",".heif")):
+        return None, "HEIC photo supported nahi hai. Phone settings mein format JPG karein ya screenshot lein.\n\nHEIC photos are not supported. Please upload a JPG/PNG photo or a screenshot."
+    try:
+        from PIL import Image, ImageOps
+        import io
+        img=Image.open(io.BytesIO(file_bytes)); img.verify()
+        img=Image.open(io.BytesIO(file_bytes))
+        img=ImageOps.exif_transpose(img)
+        if img.mode in ("RGBA","LA","P"):
+            bg=Image.new("RGB",img.size,(255,255,255))
+            img=img.convert("RGBA"); bg.paste(img,mask=img.split()[-1]); img=bg
+        else:
+            img=img.convert("RGB")
+        if max(img.size)>2400:
+            img.thumbnail((2400,2400))
+        if min(img.size)<200:
+            return None, "Tasveer bahut chhoti hai, dawa ke naam parhe nahi jayenge.\n\nImage is too small to read medicine names. Please upload a larger, clear photo."
+        out=io.BytesIO(); img.save(out,"JPEG",quality=90)
+        return out.getvalue(), None
+    except Exception:
+        return None, "Ye file tasveer nahi lagti ya kharab hai.\n\nThis file does not look like a valid image. Please upload a JPG/PNG photo of the prescription."
+
 def extract_prescription(file_bytes, filename, api_key=None):
     """Two-pass grounded extraction: (1) verbatim transcription, (2) structure
     ONLY from that transcription. Medicines not grounded in the transcription
     are dropped. Never pretend fallback was AI."""
-    if not api_key or requests is None or not filename.lower().endswith((".png",".jpg",".jpeg",".webp")):
+    prepared, err = prepare_image(file_bytes, filename)
+    if err:
+        return {"patient_name":"","medicines":[],"source":"invalid_upload","note":err}
+    if not api_key or requests is None:
         out=json.loads(json.dumps(SAMPLE_EXTRACTION))
-        out["note"]="Demo/sample extraction used (no Groq key or unsupported file). Caregiver must verify every field."
+        out["note"]="Demo/sample extraction used (no Groq key). Caregiver must verify every field."
         return out
-    mime="image/png" if filename.lower().endswith(".png") else "image/jpeg"
-    b64=base64.b64encode(file_bytes).decode()
+    mime="image/jpeg"
+    b64=base64.b64encode(prepared).decode()
     try:
         # PASS 1: verbatim transcription only — no interpretation
         t_prompt=("Transcribe this prescription image VERBATIM, line by line, exactly as written. "

@@ -4,3 +4,5 @@ requests
 gTTS
 pytest
 edge-tts
+Pillow
+PyMuPDF

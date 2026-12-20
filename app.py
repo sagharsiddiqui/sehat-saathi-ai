@@ -506,7 +506,7 @@ with tabs[2]:
         pid = st.selectbox("Patient", [p["id"] for p in patients],
                            format_func=lambda i: f"{i} — {db.get_patient(con, i)['name']}", key="rx_pid")
         patient = db.get_patient(con, pid)
-        uploaded = st.file_uploader("نسخے کی تصویر اپلوڈ کریں  |  Upload prescription image / PDF", type=["png", "jpg", "jpeg", "webp", "pdf"], key="rx_upload")
+        uploaded = st.file_uploader("نسخے کی تصویر اپلوڈ کریں  |  Upload prescription image / PDF", type=["png", "jpg", "jpeg", "webp", "pdf", "bmp", "gif", "tiff", "heic"], key="rx_upload")
         col1, col2 = st.columns(2)
         if col1.button("نسخہ پڑھیں  |  Extract with AI", key="extract_btn", disabled=uploaded is None):
             coord.log("Prescription Agent", "working", "Reading prescription…")
