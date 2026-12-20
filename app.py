@@ -723,9 +723,7 @@ with tabs[3]:
     schedules = db.list_schedules(con, active_only=True)
     if schedules:
         for s in schedules:
-            st.markdown(f"**{esc(s['patient_name'])} — {esc(s['medicine_name'])} {esc(s['strength'])}** · "
-                        f"{tr(timing_label(s['reminder_time'], s['instructions']))} · {s['reminder_time']} · "
-                        f"{s['dosage'] or ''} · {s['frequency'] or ''}")
+            st.markdown(f'<div style="background:linear-gradient(135deg,#ffffff,#e8f5e9);border:2px solid #2e7d32;border-radius:16px;padding:1rem 1.2rem;margin:0.6rem 0;box-shadow:0 4px 14px rgba(46,125,50,.18)"><b style="font-size:1.3rem;color:#14532d">{esc(s["patient_name"])} — {esc(s["medicine_name"])} {esc(s["strength"])}</b><br><span style="font-size:1.1rem">{tr(timing_label(s["reminder_time"], s["instructions"]))} · {s["reminder_time"]} · {s["dosage"] or ""} · {s["frequency"] or ""}</span></div>', unsafe_allow_html=True)
         st.dataframe(pd.DataFrame([{
             "Patient": s["patient_name"], "Medicine": s["medicine_name"], "Strength": s["strength"] or "—",
             "Dosage": s["dosage"] or "—", "Frequency": s["frequency"] or "—",
