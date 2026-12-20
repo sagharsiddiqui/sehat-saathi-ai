@@ -79,8 +79,8 @@ def prepare_image(file_bytes, filename):
             img=img.convert("RGBA"); bg.paste(img,mask=img.split()[-1]); img=bg
         else:
             img=img.convert("RGB")
-        if max(img.size)>2400:
-            img.thumbnail((2400,2400))
+        if max(img.size)>1400:
+            img.thumbnail((1400,1400))
         if min(img.size)<200:
             return None, "Tasveer bahut chhoti hai, dawa ke naam parhe nahi jayenge.\n\nImage is too small to read medicine names. Please upload a larger, clear photo."
         out=io.BytesIO(); img.save(out,"JPEG",quality=90)
