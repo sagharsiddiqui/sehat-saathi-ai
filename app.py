@@ -628,7 +628,7 @@ with tabs[2]:
             existing_names = [m["name"] for m in db.list_patient_medicines(con, pid)]
             flags, passes = safety_checks(meds, existing_names=existing_names)
             for f in flags:
-                st.warning(f)
+                st.info("💡 "+f)
             for ok in passes:
                 st.success(ok)
             coord.log("Safety Agent", "done", f"{len(flags)} safety warning(s) found.")

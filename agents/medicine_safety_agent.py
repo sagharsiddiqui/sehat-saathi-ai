@@ -28,9 +28,9 @@ def safety_checks(medicines, existing_names=None):
     existing=[str(n) for n in (existing_names or []) if n]
     dup_existing=[n for n in existing if any(str(m.get("name") or "").lower()==n.lower() for m in meds)]
     if _low:
-        warnings.append(f"Please verify manually: {', '.join(_low)} — AI will not guess.")
+        warnings.append(f"Please verify these medicines once: {', '.join(_low)}.")
     if dup_existing:
-        warnings.append(f"Already in schedule (possible duplicate): {', '.join(dup_existing)}. Caregiver must check before saving.")
+        warnings.append(f"These are already in the schedule: {', '.join(dup_existing)}. Saving again will create duplicates.")
     if meds and not warnings and not dup_existing and len(seen)==len([m for m in meds if str(m.get('name') or '').strip()]):
         passes.append("✓ Duplicate therapy check pass — no duplicate medicine found.")
     return warnings,passes
