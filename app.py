@@ -281,7 +281,7 @@ def render_emergency_button(patient):
                 urdu("✉️ گھر والوں کو ای میل بھیج دی گئی ہے۔", big=True)
                 try:
                     from services.speech_service import urdu_tts as _utts
-                    _audio,_note=_utts("گھر والوں کو ای میل بھیج دی گئی ہے۔ آرام سے بیٹھیں، مدد آ رہی ہے۔")
+                    _audio,_note=_utts("گھر والوں کو ای میل بھیج دی گئی ہے۔ آرام کریں، مدد آ رہی ہے۔")
                     if _audio: st.audio(_audio, format="audio/mp3", autoplay=True)
                 except Exception:
                     pass
