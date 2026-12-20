@@ -170,7 +170,7 @@ def _lang_wrap(fn):
     return wrapped
 for _fn in ["warning","info","success","error","header","subheader","caption","write","button",
             "checkbox","text_input","number_input","text_area","expander","download_button",
-            "form_submit_button","selectbox","radio","metric","title","file_uploader","audio_input"]:
+            "form_submit_button","metric","title","file_uploader","audio_input"]:
     if hasattr(st, _fn):
         setattr(st, _fn, _lang_wrap(getattr(st, _fn)))
 
@@ -181,8 +181,9 @@ with st.sidebar:
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
     st.divider()
     st.header(tr("موڈ منتخب کریں  |  Choose Mode"))
-    app_mode = st.radio(tr("موڈ  |  Mode"), [MODE_CAREGIVER, MODE_PATIENT], index=0, key="app_mode", format_func=tr,
-                        label_visibility="collapsed")
+    _mode_labels={MODE_CAREGIVER:tr(MODE_CAREGIVER), MODE_PATIENT:tr(MODE_PATIENT)}
+    app_mode = st.radio("Mode", [MODE_CAREGIVER, MODE_PATIENT], index=0, key="app_mode",
+                        format_func=lambda m: _mode_labels[m], label_visibility="collapsed")
     st.caption("مریض موڈ بزرگ مریض کے لیے سادہ اسکرین ہے۔\n\n"
                "Patient Mode is a simple screen for elderly patients. Caregiver Mode has all tabs and settings.")
     st.divider()
