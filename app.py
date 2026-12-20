@@ -132,11 +132,11 @@ coord = Coordinator(st.session_state)
 # needs per-user signup/login (e.g. Supabase Auth) before real patient data.
 
 # ---------- Mode switch: Patient (elderly) vs Caregiver ----------
-MODE_PATIENT = "👵 مریض موڈ (Patient Mode)"
-MODE_CAREGIVER = "🧑‍⚕️ نگہداشت موڈ (Caregiver Mode)"
+MODE_PATIENT = "👵 مریض موڈ  |  Patient Mode"
+MODE_CAREGIVER = "🧑‍⚕️ نگہداشت موڈ  |  Caregiver Mode"
 with st.sidebar:
-    st.header("موڈ منتخب کریں (Choose Mode)")
-    app_mode = st.radio("موڈ (Mode)", [MODE_CAREGIVER, MODE_PATIENT], key="app_mode",
+    st.header("موڈ منتخب کریں  |  Choose Mode")
+    app_mode = st.radio("موڈ  |  Mode", [MODE_CAREGIVER, MODE_PATIENT], key="app_mode",
                         label_visibility="collapsed")
     st.caption("مریض موڈ buzurg patient ke liye simple screen hai. "
                "Caregiver Mode mein saare tabs aur settings hain.")
@@ -148,7 +148,7 @@ with st.sidebar:
         st.caption("نگہداشت کے لیے اوپر سے نگہداشت موڈ منتخب کریں۔ "
                    "(Switch to Caregiver Mode above for settings.)")
     else:
-        st.header("🤖 ایجنٹ سرگرمی (Live Agent Activity)")
+        st.header("🤖 ایجنٹ سرگرمی  |  Live Agent Activity")
         activity = st.session_state.get("agent_activity", [])
         if activity:
             for item in activity[-12:]:
@@ -157,7 +157,7 @@ with st.sidebar:
         else:
             st.write("No agent activity yet. Upload a prescription or simulate a missed dose.")
         st.divider()
-        if st.button("🎬 ڈیمو شروع کریں (One-Click Demo Mode)", key="demo_mode_btn"):
+        if st.button("🎬 ڈیمو شروع کریں  |  One-Click Demo Mode", key="demo_mode_btn"):
             pid = db.load_demo_data(con)
             coord.log("Monitoring Agent", "done", "Demo patient and today's doses loaded.")
             st.success(f"Demo mode loaded (Demo Patient ID {pid}).")
@@ -187,7 +187,7 @@ def render_emergency_button(patient):
     st.markdown('<div class="emergency-box"><div class="patient-line">'
                 'اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔</div></div>',
                 unsafe_allow_html=True)
-    if st.button("🚨 مدد چاہیے (Emergency Help)", key=f"emergency_{patient['id']}",
+    if st.button("🚨 مدد چاہیے  |  Emergency Help", key=f"emergency_{patient['id']}",
                  type="primary", use_container_width=True):
         row, dose, msg = db.create_emergency_alert(con, patient["id"])
         link = whatsapp_link(patient["family_phone"], msg)
@@ -217,7 +217,7 @@ def render_patient_mode():
         st.caption("No patient yet. Caregiver: switch to Caregiver Mode and load Demo Mode or add a patient.")
         return
     if len(patients) > 1:
-        pid = st.selectbox("مریض منتخب کریں (Choose Patient)", [p["id"] for p in patients],
+        pid = st.selectbox("مریض منتخب کریں  |  Choose Patient", [p["id"] for p in patients],
                            format_func=lambda i: db.get_patient(con, i)["name"], key="patient_mode_pid")
     else:
         pid = patients[0]["id"]
@@ -306,8 +306,8 @@ def render_patient_mode():
             urdu("🎙️ بول کر بھی بتا سکتے ہیں: «میں نے دوا لے لی»")
             if st.session_state.get("last_voice_transcript"):
                 urdu(f"آخری آواز: {st.session_state['last_voice_transcript']}")
-            audio_in = st.audio_input("بولیں (Record your voice)", key=f"patient_voice_input_{d['id']}")
-            if st.button("آواز سمجھیں (Confirm by Voice)", key=f"patient_voice_confirm_{d['id']}"):
+            audio_in = st.audio_input("بولیں  |  Record your voice", key=f"patient_voice_input_{d['id']}")
+            if st.button("آواز سمجھیں  |  Confirm by Voice", key=f"patient_voice_confirm_{d['id']}"):
                 if audio_in is None:
                     st.warning("پہلے آواز ریکارڈ کریں، یا اوپر والا بٹن دبائیں۔ "
                                "(Record first, or use the button above.)")
@@ -359,19 +359,27 @@ def simulate_missed():
     st.session_state["last_simulation"] = steps
     st.rerun()
 
-tabs = st.tabs(["🏠 ڈیش بورڈ (Dashboard)", "👤 مریض (Patients)", "📸 نسخہ AI (Prescription AI)", "🗓️ دوا کا شیڈول (Schedule)",
-                "💊 خوراک (Dose Tracking)", "🔴 خاندان الرٹ (Family Alerts)", "📈 رپورٹ (Reports)"])
+tabs = st.tabs(["🏠 ڈیش بورڈ  |  Dashboard", "👤 مریض  |  Patients", "📸 نسخہ AI  |  Prescription AI", "🗓️ دوا کا شیڈول  |  Schedule",
+                "💊 خوراک  |  Dose Tracking", "🔴 خاندان الرٹ  |  Family Alerts", "📈 رپورٹ  |  Reports"])
 
 # ---------- Dashboard ----------
 with tabs[0]:
     m = db.metrics(con)
     adh = db.adherence(con, due_only=True)
+    def metric_card(col, urdu_label, english_label, value):
+        col.markdown(
+            f'<div style="border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px 14px">'
+            f'<div dir="rtl" style="text-align:right;font-family:\'Noto Naskh Arabic\',serif;font-size:1.15rem;font-weight:700;line-height:1.9">{urdu_label}</div>'
+            f'<div dir="ltr" style="text-align:left;font-size:.82rem;opacity:.65;margin-top:2px">{english_label}</div>'
+            f'<div style="font-size:2rem;font-weight:800;margin-top:6px">{value}</div></div>',
+            unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("رجسٹرڈ مریض (Patients)", m["patients"])
-    c2.metric("تصدیق شدہ دوائیں (Medicines)", m["medicines"])
-    c3.metric("آج کی خوراکیں (Today's Doses)", m["today_doses"])
-    c4.metric("آج لی گئی (Taken Today)", m["taken_today"])
-    st.metric("وقت پر خوراکوں کی پابندی (Adherence of Due Doses)", f"{adh['percent']}%", help=f"{adh['taken']} of {adh['total']} due doses taken (future doses excluded)")
+    metric_card(c1, "رجسٹرڈ مریض", "Patients", m["patients"])
+    metric_card(c2, "تصدیق شدہ دوائیں", "Medicines", m["medicines"])
+    metric_card(c3, "آج کی خوراکیں", "Today's Doses", m["today_doses"])
+    metric_card(c4, "آج لی گئی", "Taken Today", m["taken_today"])
+    st.write("")
+    metric_card(st, "وقت پر خوراکوں کی پابندی", f"Adherence of Due Doses — {adh['taken']} of {adh['total']} due doses taken", f"{adh['percent']}%")
     streak = db.adherence_streak(con)
     if streak:
         st.success(f"🔥 سلسلہ (Streak): آخری {streak} خوراکیں مسلسل لی گئیں۔ (Last {streak} due dose(s) taken in a row.)")
@@ -384,7 +392,7 @@ with tabs[0]:
     upcoming = [d for d in doses if d["status"] in ("Unconfirmed", "Snoozed")]
     if upcoming:
         d = upcoming[0]
-        st.subheader("⏰ اگلی خوراک (Next / Due Dose)")
+        st.subheader("⏰ اگلی خوراک  |  Next / Due Dose")
         st.markdown(f"### {esc(d['patient_name'])} — {esc(d['medicine_name'])} {esc(d['strength'])}")
         st.write(f"{timing_label(d['reminder_time'], d['instructions'])} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**")
@@ -395,9 +403,9 @@ with tabs[0]:
     else:
         st.write("No unconfirmed doses right now. Load Demo Mode to see the full flow.")
     col_a, col_b = st.columns(2)
-    if col_a.button("🚨 خوراک چھوٹنے کا ڈیمو (Simulate Missed Dose)", key="simulate_dashboard"):
+    if col_a.button("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose", key="simulate_dashboard"):
         simulate_missed()
-    if col_b.button("🔍 خوراکیں چیک کریں (Check Due Doses)", key="check_due_btn"):
+    if col_b.button("🔍 خوراکیں چیک کریں  |  Check Due Doses", key="check_due_btn"):
         acted = check_due_and_escalate(con, email_config=email_config)
         coord.log("Family Alert Agent", "done", f"Due-dose check escalated {len(acted)} dose(s).")
         st.success(f"Checked. Escalated {len(acted)} dose(s).")
@@ -405,14 +413,14 @@ with tabs[0]:
     alerts = db.list_alerts(con, 10)
     unack = [a for a in alerts if a["level"] >= 2 and a["channel"] not in ("email", "whatsapp_click_to_send") and not a["acknowledged_at"]]
     if unack:
-        st.subheader("🔴 خاندان کے الرٹ (Family Alerts)")
+        st.subheader("🔴 خاندان کے الرٹ  |  Family Alerts")
         for a in unack:
             st.error(f"{a['patient_name']} — {a['medicine_name']} dose {a['scheduled_at']} confirm nahi hui. "
                      f"Alert level {a['level']} · {format_pkt(a['sent_at'])}")
 
 # ---------- Patients ----------
 with tabs[1]:
-    st.subheader("نیا مریض شامل کریں (Add Patient)")
+    st.subheader("نیا مریض شامل کریں  |  Add Patient")
     with st.form("add_patient_form", clear_on_submit=True):
         name = st.text_input("مریض کا نام (Patient Name) *", key="p_name")
         age = st.number_input("عمر (Age) *", min_value=0, max_value=150, value=65, key="p_age")
@@ -421,11 +429,11 @@ with tabs[1]:
         phone = st.text_input("Patient Phone", key="p_phone")
         fam_name = st.text_input("Family Contact Name", key="p_fam_name")
         fam_email = st.text_input("Family Email", key="p_fam_email")
-        fam_phone = st.text_input("Family WhatsApp Phone (with country code)", key="p_fam_phone")
-        fam2_name = st.text_input("Second Family Contact Name (escalation)", key="p_fam2_name")
+        fam_phone = st.text_input("Family WhatsApp Phone  |  with country code", key="p_fam_phone")
+        fam2_name = st.text_input("Second Family Contact Name  |  escalation", key="p_fam2_name")
         fam2_email = st.text_input("Second Family Email", key="p_fam2_email")
         fam2_phone = st.text_input("Second Family WhatsApp Phone", key="p_fam2_phone")
-        if st.form_submit_button("محفوظ کریں (Save Patient)"):
+        if st.form_submit_button("محفوظ کریں  |  Save Patient"):
             try:
                 pid = db.add_patient(con, name, age, gender, conditions, phone, fam_name, fam_email,
                                      fam_phone, fam2_name, fam2_email, fam2_phone)
@@ -436,7 +444,7 @@ with tabs[1]:
                 st.rerun()
             except ValueError as e:
                 st.error(str(e))
-    search = st.text_input("مریض تلاش کریں (Search Patients)", key="patient_search")
+    search = st.text_input("مریض تلاش کریں  |  Search Patients", key="patient_search")
     patients = db.list_patients(con, search)
     if patients:
         st.dataframe(pd.DataFrame([{
@@ -460,8 +468,8 @@ with tabs[1]:
         new_phone = st.text_input("Edit Patient Phone", value=p["phone"] or "", key=f"edit_phone_{pid_sel}")
         new_fam_name = st.text_input("Edit Family Contact Name", value=p["family_name"] or "", key=f"edit_fam_name_{pid_sel}")
         new_fam_email = st.text_input("Edit Family Email", value=p["family_email"] or "", key=f"edit_fam_email_{pid_sel}")
-        new_fam_phone = st.text_input("Edit Family WhatsApp Phone (with country code)", value=p["family_phone"] or "", key=f"edit_fam_phone_{pid_sel}")
-        new_fam2_name = st.text_input("Edit Second Family Contact Name (escalation)", value=p["family2_name"] or "", key=f"edit_fam2_name_{pid_sel}")
+        new_fam_phone = st.text_input("Edit Family WhatsApp Phone  |  with country code", value=p["family_phone"] or "", key=f"edit_fam_phone_{pid_sel}")
+        new_fam2_name = st.text_input("Edit Second Family Contact Name  |  escalation", value=p["family2_name"] or "", key=f"edit_fam2_name_{pid_sel}")
         new_fam2_email = st.text_input("Edit Second Family Email", value=p["family2_email"] or "", key=f"edit_fam2_email_{pid_sel}")
         new_fam2_phone = st.text_input("Edit Second Family WhatsApp Phone", value=p["family2_phone"] or "", key=f"edit_fam2_phone_{pid_sel}")
         if st.button("Save Changes", key="edit_save"):
@@ -488,7 +496,7 @@ with tabs[1]:
 
 # ---------- Prescription AI ----------
 with tabs[2]:
-    st.subheader("نسخہ AI — نسخے کی تصویر اپلوڈ کریں (Prescription AI)")
+    st.subheader("نسخہ AI — نسخے کی تصویر اپلوڈ کریں  |  Prescription AI")
     patients = db.list_patients(con)
     if not patients:
         st.warning("Pehle patient register karein ya Demo Mode load karein.")
@@ -496,15 +504,15 @@ with tabs[2]:
         pid = st.selectbox("Patient", [p["id"] for p in patients],
                            format_func=lambda i: f"{i} — {db.get_patient(con, i)['name']}", key="rx_pid")
         patient = db.get_patient(con, pid)
-        uploaded = st.file_uploader("نسخے کی تصویر اپلوڈ کریں (Upload prescription image / PDF)", type=["png", "jpg", "jpeg", "webp", "pdf"], key="rx_upload")
+        uploaded = st.file_uploader("نسخے کی تصویر اپلوڈ کریں  |  Upload prescription image / PDF", type=["png", "jpg", "jpeg", "webp", "pdf"], key="rx_upload")
         col1, col2 = st.columns(2)
-        if col1.button("نسخہ پڑھیں (Extract with AI)", key="extract_btn", disabled=uploaded is None):
+        if col1.button("نسخہ پڑھیں  |  Extract with AI", key="extract_btn", disabled=uploaded is None):
             coord.log("Prescription Agent", "working", "Reading prescription…")
             result = prescription_agent.extract(uploaded.getvalue(), uploaded.name, groq_key)
             st.session_state["extraction"] = result
             coord.log("Prescription Agent", "done", f"Extraction source: {result.get('source')}.")
             st.rerun()
-        if col2.button("نمونہ نسخہ استعمال کریں (Sample Demo)", key="sample_rx_btn"):
+        if col2.button("نمونہ نسخہ استعمال کریں  |  Sample Demo", key="sample_rx_btn"):
             st.session_state["extraction"] = prescription_agent.sample()
             coord.log("Prescription Agent", "done", "Sample prescription extraction loaded for demo.")
             st.rerun()
@@ -516,7 +524,7 @@ with tabs[2]:
             override = False
             if mismatch:
                 st.warning(f"⚠️ Name mismatch: prescription says “{ext['patient_name']}”, selected patient is “{patient['name']}”.")
-                override = st.checkbox("Caregiver override: I confirm this prescription belongs to the selected patient (audit note will be saved)",
+                override = st.checkbox("Caregiver override: I confirm this prescription belongs to the selected patient  |  audit note will be saved",
                                        key="rx_override")
             meds = ext.get("medicines", [])
             if not meds:
@@ -539,7 +547,7 @@ with tabs[2]:
                 e["dosage"] = st.text_input("Dosage", value=med.get("dosage", ""), key=f"med_dosage_{i}")
                 e["frequency"] = st.text_input("Frequency", value=med.get("frequency", ""), key=f"med_freq_{i}")
                 e["timing"] = st.text_input("Timing", value=med.get("timing", ""), key=f"med_timing_{i}")
-                e["instructions"] = st.text_input("Instructions (Urdu/simple)", value=med.get("instructions", ""), key=f"med_instr_{i}")
+                e["instructions"] = st.text_input("Instructions  |  Urdu/simple", value=med.get("instructions", ""), key=f"med_instr_{i}")
                 e["quantity"] = st.number_input("گولیاں باقی (Tablets remaining, 0 = unknown)", min_value=0, value=int(med.get("quantity") or 0), key=f"med_qty_{i}") or None
                 e["duration_days"] = st.number_input("کورس کے دن (Course duration days, 0 = unknown)", min_value=0, value=int(med.get("duration_days") or 0), key=f"med_duration_{i}") or None
                 e["follow_up_after_days"] = st.number_input("ڈاکٹر سے دوبارہ ملاقات کتنے دن بعد (Follow-up after days, 0 = none)", min_value=0, value=0, key=f"med_followup_{i}") or None
@@ -548,7 +556,7 @@ with tabs[2]:
                 st.caption(urdu_instruction(e))
                 edited.append(e)
             verified = st.checkbox("Caregiver verification: I checked every medicine, dose and time above", key="rx_verified")
-            if st.button("تصدیق شدہ دوائیں محفوظ کریں (Save Verified Medicines)", key="save_meds_btn", disabled=not meds):
+            if st.button("تصدیق شدہ دوائیں محفوظ کریں  |  Save Verified Medicines", key="save_meds_btn", disabled=not meds):
                 if mismatch and not override:
                     st.error("Name mismatch hai — caregiver override tick karein ya sahi patient select karein.")
                 elif not verified:
@@ -600,7 +608,7 @@ with tabs[2]:
 
 # ---------- Schedule ----------
 with tabs[3]:
-    st.subheader("دوا کا شیڈول (Medication Schedule)")
+    st.subheader("دوا کا شیڈول  |  Medication Schedule")
     schedules = db.list_schedules(con, active_only=True)
     if schedules:
         for s in schedules:
@@ -632,7 +640,7 @@ with tabs[3]:
 
     inactive = [x for x in db.list_schedules(con, active_only=False) if not x["active"]]
     if inactive:
-        st.subheader("بند شیڈول دوبارہ شروع کریں (Reactivate Schedule)")
+        st.subheader("بند شیڈول دوبارہ شروع کریں  |  Reactivate Schedule")
         inactive_by_id = {x["id"]: x for x in inactive}
         rid = st.selectbox("Choose an inactive schedule", [x["id"] for x in inactive],
                            format_func=lambda i: f"{inactive_by_id[i]['patient_name']} — {inactive_by_id[i]['medicine_name']} {inactive_by_id[i]['strength'] or ''} · {inactive_by_id[i]['reminder_time']}",
@@ -642,8 +650,8 @@ with tabs[3]:
 
 # ---------- Dose Tracking ----------
 with tabs[4]:
-    st.subheader("آج کی خوراکیں (Today's Doses)")
-    if st.button("🚨 خوراک چھوٹنے کا ڈیمو (Simulate Missed Dose)", key="simulate_dose_tab"):
+    st.subheader("آج کی خوراکیں  |  Today's Doses")
+    if st.button("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose", key="simulate_dose_tab"):
         simulate_missed()
     doses = db.list_doses(con)
     if not doses:
@@ -662,7 +670,7 @@ with tabs[4]:
             st.caption("Not due yet — Taken/Skipped/Snooze open at dose time.")
         if resolved:
             st.caption("✅ یہ خوراک مکمل ہو چکی ہے۔ (Resolved — status cannot be flipped here.)")
-        reason_sel = st.selectbox("نہ لینے کی وجہ (Reason if skipped)",
+        reason_sel = st.selectbox("نہ لینے کی وجہ  |  Reason if skipped",
                                   [c for c, _, _ in db.MISSED_REASONS],
                                   format_func=db.missed_reason_label, key=f"reason_{d['id']}",
                                   disabled=resolved or future)
@@ -685,14 +693,14 @@ with tabs[4]:
                 st.audio(audio, format="audio/mp3")
             coord.log("Reminder Agent", "done", f"Urdu voice reminder generated for dose #{d['id']}." if audio else "Urdu voice generation failed; text shown.")
     st.divider()
-    st.subheader("🎙️ بول کر تصدیق کریں — «میں نے دوا لے لی» (Voice Confirmation)")
+    st.subheader("🎙️ بول کر تصدیق کریں — «میں نے دوا لے لی»  |  Voice Confirmation")
     voice_doses = [d for d in doses if d["status"] not in ("Taken", "Skipped") and dose_is_due(d)]
     if voice_doses:
         voice_by_id = {d["id"]: d for d in voice_doses}
         vid = st.selectbox("Dose for voice confirmation", [d["id"] for d in voice_doses],
                            format_func=lambda i: f"{voice_by_id[i]['patient_name']} — {voice_by_id[i]['medicine_name']} {voice_by_id[i]['strength'] or ''} · {voice_by_id[i]['reminder_time']}",
                            key="voice_dose_id")
-        audio_in = st.audio_input("بولیں: «میں نے دوا لے لی» (Record your voice)", key="voice_input")
+        audio_in = st.audio_input("بولیں: «میں نے دوا لے لی»  |  Record your voice", key="voice_input")
         if st.button("آواز سمجھیں اور تصدیق کریں (Transcribe & Confirm)", key="transcribe_btn"):
             if audio_in is None:
                 st.warning("Pehle voice record karein, ya demo simulation use karein.")
@@ -711,7 +719,7 @@ with tabs[4]:
                     st.success(f"Dose marked {status} by voice."); st.rerun()
                 else:
                     st.warning("Voice samajh nahi aayi. Manual button use karein.")
-        if st.button("Demo Voice Simulation: “Maine dawa le li” (labelled demo, no mic)", key="demo_voice_btn"):
+        if st.button("Demo Voice Simulation: “Maine dawa le li”  |  labelled demo, no mic", key="demo_voice_btn"):
             status = interpret_confirmation("Maine dawa le li")
             db.set_dose_status(con, vid, status, "voice_demo_simulation")
             coord.log("Voice Assistant Agent", "done", "DEMO simulation transcript understood: Taken. (Not real mic transcription.)")
@@ -724,7 +732,7 @@ with tabs[5]:
     st.write("Flow: Dose Due → Reminder Repeated → Grace Period Over → Family Alert (in-app + email if configured + WhatsApp click-to-send) "
              "→ Family Acknowledge → Second Contact Escalation (asal system mein dusra alert tab jata hai jab pehla "
              "family alert 30 minute tak acknowledge na ho; Simulate button poora ladder demo ke liye foran dikhata hai).")
-    if st.button("🚨 خوراک چھوٹنے کا ڈیمو (Simulate Missed Dose)", key="simulate_alerts_tab"):
+    if st.button("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose", key="simulate_alerts_tab"):
         simulate_missed()
     db.record_refill_alerts(con)
     for w in refill_warnings(con):
@@ -750,8 +758,8 @@ with tabs[5]:
         st.dataframe(pd.DataFrame([{
             "Patient": a["patient_name"], "Medicine": a["medicine_name"], "Alert Type": a["alert_type"],
             "Level": a["level"], "Recipient": mask_recipient(a["recipient"]),
-            "Channel": a["channel"], "Status": a["status"], "Sent At (PKT)": format_pkt(a["sent_at"]),
-            "Acknowledged By": a["acknowledged_by"] or "—", "Acknowledged At (PKT)": format_pkt(a["acknowledged_at"]) if a["acknowledged_at"] else "—",
+            "Channel": a["channel"], "Status": a["status"], "Sent At  |  PKT": format_pkt(a["sent_at"]),
+            "Acknowledged By": a["acknowledged_by"] or "—", "Acknowledged At  |  PKT": format_pkt(a["acknowledged_at"]) if a["acknowledged_at"] else "—",
         } for a in alerts]), width='stretch')
         unack = [a for a in alerts if a["level"] >= 2 and a["channel"] not in ("email", "whatsapp_click_to_send") and not a["acknowledged_at"]]
         for a in unack:
@@ -764,13 +772,13 @@ with tabs[5]:
 
 # ---------- Reports ----------
 with tabs[6]:
-    st.subheader("دوا کی پابندی رپورٹ (Adherence Report)")
+    st.subheader("دوا کی پابندی رپورٹ  |  Adherence Report")
     adh = db.adherence(con, due_only=True)
-    st.metric("وقت پر خوراکوں کی پابندی (Adherence of Due Doses)", f"{adh['percent']}%",
-              help=f"{adh['taken']} taken of {adh['total']} due doses (future excluded)")
+    st.metric("وقت پر خوراکوں کی پابندی  |  Adherence of Due Doses", f"{adh['percent']}%",
+              help=f"{adh['taken']} taken of {adh['total']} due doses  |  future excluded")
     breakdown = " · ".join(f"{k}: {v}" for k, v in sorted(adh["counts"].items())) or "—"
     st.write(f"Taken: {adh['taken']} · Due total: {adh['total']} · {breakdown}")
-    st.subheader("📅 ہفتہ وار پابندی — آخری 7 دن (Weekly Adherence, Last 7 Days)")
+    st.subheader("📅 ہفتہ وار پابندی — آخری 7 دن  |  Weekly Adherence, Last 7 Days")
     weekly = db.weekly_adherence(con)
     if any(w["total"] for w in weekly):
         wdf = pd.DataFrame([{"Day": f"{w['day']} {w['date'][5:]}", "Date": w["date"],
@@ -779,7 +787,7 @@ with tabs[6]:
         try:
             import altair as alt
             chart = alt.Chart(wdf).mark_bar().encode(
-                x=alt.X("Day:N", sort=list(wdf["Day"]), title="Day (chronological)"),
+                x=alt.X("Day:N", sort=list(wdf["Day"]), title="Day  |  chronological"),
                 y=alt.Y("Adherence %:Q", scale=alt.Scale(domain=[0, 100])),
                 tooltip=["Date", "Taken", "Total", "Adherence %", "Note"])
             st.altair_chart(chart, width='stretch')
@@ -797,7 +805,7 @@ with tabs[6]:
         } for r in rows])
         st.dataframe(df, width='stretch')
         st.bar_chart(df.set_index("Medicine")["Adherence %"])
-        st.download_button("رپورٹ ڈاؤن لوڈ کریں (Download CSV)", csv_safe(df).to_csv(index=False).encode(),
+        st.download_button("رپورٹ ڈاؤن لوڈ کریں  |  Download CSV", csv_safe(df).to_csv(index=False).encode(),
                            "sehat_saathi_adherence.csv", "text/csv", key="csv_btn")
     else:
         st.write("No dose data yet.")
@@ -809,12 +817,12 @@ with tabs[6]:
             "Medicine": h["medicine_name"], "Strength": h["strength"] or "—",
             "Status": h["status"],
             "Missed Reason": db.missed_reason_label(h["missed_reason"]) if h["missed_reason"] else "—",
-            "Confirmed At (PKT)": format_pkt(h["confirmed_at"]) if h["confirmed_at"] else "—",
+            "Confirmed At  |  PKT": format_pkt(h["confirmed_at"]) if h["confirmed_at"] else "—",
             "Method": h["input_method"] or "—",
             "Family Email": mask_email(h["family_email"]), "Family Phone": mask_phone(h["family_phone"]),
         } for h in history])
         st.dataframe(hdf, width='stretch')
-        st.download_button("تفصیلی رپورٹ ڈاؤن لوڈ کریں (Download Dose History CSV)",
+        st.download_button("تفصیلی رپورٹ ڈاؤن لوڈ کریں  |  Download Dose History CSV",
                            csv_safe(hdf).to_csv(index=False).encode(),
                            "sehat_saathi_dose_history.csv", "text/csv", key="history_csv_btn")
 

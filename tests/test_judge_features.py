@@ -128,7 +128,7 @@ def test_app_smoke_new_features(tmp_path, monkeypatch):
     # Patient Mode: emergency button present.
     for r in at.radio:
         if r.key == "app_mode":
-            r.set_value("👵 مریض موڈ (Patient Mode)").run()
+            r.set_value("👵 مریض موڈ  |  Patient Mode").run()
             break
     assert not at.exception
     assert any(b.key and str(b.key).startswith("emergency_") for b in at.button)

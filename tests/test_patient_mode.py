@@ -1,7 +1,7 @@
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-PATIENT_MODE = "👵 مریض موڈ (Patient Mode)"
+PATIENT_MODE = "👵 مریض موڈ  |  Patient Mode"
 
 
 def _run_app(tmp_path, monkeypatch):
