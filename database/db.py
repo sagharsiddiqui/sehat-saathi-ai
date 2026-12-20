@@ -218,7 +218,9 @@ def list_doses(con,on_date=None):
     return con.execute(DOSE_SELECT+" WHERE d.dose_date=? AND s.active=1 ORDER BY d.scheduled_at",(d,)).fetchall()
 def get_dose(con,dose_id): return con.execute(DOSE_SELECT+" WHERE d.id=?",(dose_id,)).fetchone()
 
+DOSE_STATUSES={"Unconfirmed","Taken","Skipped","Snoozed","Missed / Alerted"}
 def set_dose_status(con,dose_id,status,method="manual",reason=None):
+    if status not in DOSE_STATUSES: raise ValueError(f"Invalid dose status: {status}")
     row=con.execute("""SELECT d.status,m.id medicine_id FROM doses d JOIN schedules s ON s.id=d.schedule_id
       JOIN medicines m ON m.id=s.medicine_id WHERE d.id=?""",(dose_id,)).fetchone()
     if not row: raise ValueError("Dose not found.")

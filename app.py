@@ -335,14 +335,14 @@ def render_patient_mode():
             urdu("⏳ ابھی وقت نہیں ہوا۔ وقت پر یاد دلائیں گے۔")
             st.caption("Not due yet — buttons open at dose time.")
             # voice listen still allowed below via listen-only button
-            if st.button("🔊 آواز سنیں", key=f"patient_listen_{d['id']}", use_container_width=True):
+            if st.button(tr("🔊 آواز سنیں  |  Listen"), key=f"patient_listen_{d['id']}", use_container_width=True):
                 text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "",
                                      d["dosage"] or "", d["reminder_time"], d["instructions"] or "")
                 audio, note = urdu_tts(text); urdu(text, big=True); st.caption(note)
                 if audio: st.audio(audio, format="audio/mp3")
             continue
         cols = st.columns(3)
-        if cols[0].button("🔊 آواز سنیں", key=f"patient_listen_{d['id']}", use_container_width=True):
+        if cols[0].button(tr("🔊 آواز سنیں  |  Listen"), key=f"patient_listen_{d['id']}", use_container_width=True):
             text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "",
                                  d["dosage"] or "", d["reminder_time"], d["instructions"] or "")
             audio, note = urdu_tts(text)
@@ -353,11 +353,11 @@ def render_patient_mode():
             coord.log("Reminder Agent", "done",
                       f"Patient Mode Urdu voice reminder for dose #{d['id']}." if audio
                       else "Patient Mode voice generation failed; text shown.")
-        if cols[1].button("✅ دوا لے لی", key=f"patient_taken_{d['id']}", use_container_width=True):
+        if cols[1].button(tr("✅ دوا لے لی  |  I took it"), key=f"patient_taken_{d['id']}", use_container_width=True):
             db.set_dose_status(con, d["id"], "Taken", "patient_mode")
             coord.log("Monitoring Agent", "done", f"Patient Mode: dose #{d['id']} marked Taken.")
             st.rerun()
-        if cols[2].button("⏰ بعد میں یاد دلاؤ", key=f"patient_snooze_{d['id']}", use_container_width=True):
+        if cols[2].button(tr("⏰ بعد میں یاد دلاؤ  |  Remind me later"), key=f"patient_snooze_{d['id']}", use_container_width=True):
             db.snooze_dose(con, d["id"], 10)
             coord.log("Reminder Agent", "done", f"Patient Mode: dose #{d['id']} snoozed 10 minutes.")
             st.rerun()
