@@ -527,7 +527,8 @@ with tabs[1]:
         name = st.text_input(tr("مریض کا نام  |  Patient Name *"), key="p_name")
         fam_email = st.text_input(tr("ای میل  |  Email *"), key="p_fam_email")
         fam_phone = st.text_input(tr("موبائل نمبر (واٹس ایپ)  |  Cell Number (WhatsApp) *"), key="p_fam_phone")
-        age, gender, conditions, phone, fam_name = 65, "", "", "", ""
+        age = st.number_input(tr("عمر  |  Age *"), min_value=1, max_value=120, value=None, key="p_age")
+        gender, conditions, phone, fam_name = "", "", "", ""
         fam2_name = fam2_email = fam2_phone = ""
         if st.form_submit_button(tr("محفوظ کریں  |  Save Patient"), type="primary", use_container_width=True):
             try:
