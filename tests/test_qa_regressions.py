@@ -166,7 +166,7 @@ def test_app_future_and_resolved_buttons_disabled(tmp_path,monkeypatch):
 def test_app_xss_escaped_patient_mode(tmp_path,monkeypatch):
     c=db.init_db(str(tmp_path/"app.db")); db.add_patient(c,"<img src=x onerror=alert(1)>",65); c.close()
     at=run_app(tmp_path,monkeypatch); at.radio[0].set_value("👵 مریض موڈ (Patient Mode)").run()
-    text=all_text(at); assert "&lt;img" in text and "<img src=x" not in text
+    text=all_text(at); assert "&lt;" in text and "<img src=x" not in text
 
 def test_app_safety_count_and_no_none(tmp_path,monkeypatch):
     at=run_app(tmp_path,monkeypatch)

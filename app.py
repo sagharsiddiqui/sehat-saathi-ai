@@ -1,4 +1,4 @@
-import html, os
+import html, os, re
 from datetime import datetime, timedelta
 
 import pandas as pd
@@ -18,7 +18,7 @@ from services.scheduler_service import check_due_and_escalate
 from services.speech_service import (dosage_urdu, medicine_name_urdu, reminder_text,
                                      spoken_time_urdu, strength_urdu, urdu_tts)
 
-st.set_page_config(page_title="صحت ساتھی AI — Sehat Saathi AI", page_icon="💊", layout="wide")
+st.set_page_config(page_title="Sehat Saathi AI — صحت ساتھی", page_icon="💊", layout="wide")
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
 /* Bold text throughout (user order): headings/tabs/buttons/labels/metrics 700,
@@ -49,7 +49,12 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .emergency-box .patient-line{color:#c62828}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
-    st.markdown(f'<div class="{"urdu-big" if big else "urdu"}">{html.escape(str(text))}</div>',unsafe_allow_html=True)
+    # Wrap Latin/number runs in bidi isolates so mixed Urdu+English never
+    # jumps to a strange position (RTL/LTR mixing fix, app-wide).
+    safe = html.escape(str(text))
+    safe = re.sub(r"([A-Za-z][A-Za-z0-9 .:/\-]*[A-Za-z0-9]|[A-Za-z])",
+                  r'<bdi dir="ltr">\1</bdi>', safe)
+    st.markdown(f'<div class="{"urdu-big" if big else "urdu"}">{safe}</div>',unsafe_allow_html=True)
 def esc(v): return html.escape(str(v or ""))
 def format_pkt(value):
     if not value: return "—"
@@ -160,7 +165,7 @@ with st.sidebar:
         st.caption("⚠️ Honest limitation: reminders/alerts need this app or the alert worker running. "
                    "Streamlit-only deployment cannot alert while it sleeps. Production fix: cloud DB + scheduled worker (see README).")
 
-st.title("💊 صحت ساتھی AI — Sehat Saathi AI")
+st.title("💊 Sehat Saathi AI — صحت ساتھی")
 st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ — Verified schedule · Urdu voice · Voice confirmation · Family alert")
 st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔ "
            "Demo version — use demo/fake data only, do not enter real patient data.")
@@ -326,7 +331,7 @@ def render_patient_mode():
 
 if app_mode == MODE_PATIENT:
     render_patient_mode()
-    st.caption("صحت ساتھی AI — دوا کا فیصلہ ڈاکٹر اور نگہداشت کرنے والا کرتا ہے، AI نہیں۔ "
+    st.caption("دوا کا فیصلہ ڈاکٹر اور نگہداشت کرنے والا کرتا ہے۔ "
                "(AI does not decide doses.)")
     st.stop()
 

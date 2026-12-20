@@ -68,7 +68,7 @@ def alert_message(dose):
         "*Status:* Dose not confirmed yet\n"
         "━━━━━━━━━━━━━━━\n"
         "Please contact the patient now and confirm whether the dose was taken.\n\n"
-        "— صحت ساتھی AI · Sehat Saathi AI"
+        "— صحت ساتھی\n— Sehat Saathi AI"
     )
 
 def alert_email_html(dose):
@@ -98,6 +98,6 @@ def alert_email_html(dose):
       The dose above was not confirmed at its scheduled time. Please contact the patient now and confirm whether it was taken.</p>
   </div>
   <div style="padding:12px 22px;background:#f6f9fb;color:#5b6b7a;font-size:12px">
-    صحت ساتھی AI · Sehat Saathi AI — یہ خودکار الرٹ ہے، طبی مشورہ نہیں۔ This is an automated alert, not medical advice.
+    صحت ساتھی — یہ خودکار الرٹ ہے، طبی مشورہ نہیں۔<br>Sehat Saathi AI — This is an automated alert, not medical advice.
   </div>
 </div></body></html>"""
