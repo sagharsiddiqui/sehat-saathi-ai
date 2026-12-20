@@ -105,9 +105,16 @@ def test_level3_waits_for_ack_timeout_in_real_mode(con):
     acted = check_due_and_escalate(con, now=sent + timedelta(minutes=31))
     assert len(acted) == 1
     assert {a["level"] for a in db.list_alerts(con)} == {1, 2, 3}
-    # Re-run: zero duplicates
+    # Repeat reminder 1 fires at +90 (30m escalation + 60m), repeat 2 at +150
+    acted = check_due_and_escalate(con, now=sent + timedelta(minutes=90))
+    assert len(acted) == 1
+    assert 4 in {a["level"] for a in db.list_alerts(con)}
+    acted = check_due_and_escalate(con, now=sent + timedelta(minutes=150))
+    assert 5 in {a["level"] for a in db.list_alerts(con)}
+    # Max 2 repeats: re-run later creates nothing new
     n = len(db.list_alerts(con))
-    assert check_due_and_escalate(con, now=sent + timedelta(minutes=90)) == []
+    assert check_due_and_escalate(con, now=sent + timedelta(minutes=600)) == []
+    assert len(db.list_alerts(con)) == n
     assert len(db.list_alerts(con)) == n
 
 def test_level3_never_fires_after_acknowledge(con):

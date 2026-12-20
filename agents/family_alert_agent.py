@@ -3,7 +3,9 @@ from datetime import datetime, timedelta
 from database import db
 from services.notification_service import send_email, alert_message, alert_email_html, whatsapp_link
 
-LEVELS={1:"Patient reminder repeated",2:"Family Alert",3:"Second contact escalation"}
+LEVELS={1:"Patient reminder repeated",2:"Family Alert",3:"Second contact escalation",4:"Repeat reminder 1 (no acknowledgement)",5:"Repeat reminder 2 (no acknowledgement)"}
+REPEAT_AFTER_MINUTES=60
+MAX_REPEATS=2
 LEVEL3_AFTER_MINUTES=30
 
 def _family_alert(con,dose,level,recipient_name,recipient_email,recipient_phone,email_config=None,now=None):
@@ -65,6 +67,18 @@ def escalate_dose(con,dose_id,email_config=None,simulate=False,now=None,
                 note_out=(note+" [Simulation: asal system mein ye dusra alert tab jata hai jab pehla "
                           f"family alert {level3_after_minutes} minute tak acknowledge na ho.]")
             steps.append({"level":3,"label":LEVELS[3],"created":created,"note":note_out,"alert_id":row["id"] if row else None})
+    # Repeat reminders: max 2, one hour apart, only while unacknowledged.
+    lvl2=db.get_alert(con,dose_id,2,"in_app")
+    if lvl2 and not lvl2["acknowledged_at"] and not simulate:
+        try:
+            base=datetime.fromisoformat(str(lvl2["sent_at"]).replace(" ","T"))
+        except Exception:
+            base=None
+        if base:
+            for i in range(1,MAX_REPEATS+1):
+                if now >= base+timedelta(minutes=30+REPEAT_AFTER_MINUTES*i):
+                    for row,created,note in _family_alert(con,dose,3+i,dose["family_name"],dose["family_email"],dose["family_phone"],email_config,now=now):
+                        steps.append({"level":3+i,"label":LEVELS[3+i],"created":created,"note":note,"alert_id":row["id"] if row else None})
     if dose["status"] not in ("Taken","Skipped"):
         con.execute("UPDATE doses SET status='Missed / Alerted' WHERE id=?",(dose_id,)); con.commit()
     return steps
