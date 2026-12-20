@@ -514,6 +514,9 @@ with tabs[2]:
                 override = st.checkbox("Caregiver override: I confirm this prescription belongs to the selected patient (audit note will be saved)",
                                        key="rx_override")
             meds = ext.get("medicines", [])
+            if not meds:
+                st.warning("اس تصویر میں کوئی دوا نہیں ملی۔ براہ کرم اصل نسخے کی صاف تصویر اپلوڈ کریں جس میں دوا کا نام لکھا ہو۔ "
+                           "(No medicine found in this image. Please upload a clear photo of the actual prescription with medicine names.)")
             existing_names = [m["name"] for m in db.list_patient_medicines(con, pid)]
             flags, passes = safety_checks(meds, existing_names=existing_names)
             for f in flags:
@@ -540,7 +543,7 @@ with tabs[2]:
                 st.caption(urdu_instruction(e))
                 edited.append(e)
             verified = st.checkbox("Caregiver verification: I checked every medicine, dose and time above", key="rx_verified")
-            if st.button("تصدیق شدہ دوائیں محفوظ کریں (Save Verified Medicines)", key="save_meds_btn"):
+            if st.button("تصدیق شدہ دوائیں محفوظ کریں (Save Verified Medicines)", key="save_meds_btn", disabled=not meds):
                 if mismatch and not override:
                     st.error("Name mismatch hai — caregiver override tick karein ya sahi patient select karein.")
                 elif not verified:
