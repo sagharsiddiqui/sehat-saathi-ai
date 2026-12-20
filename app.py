@@ -705,6 +705,8 @@ with tabs[4]:
             urdu(text, big=True); st.caption(note)
             if audio:
                 st.audio(audio, format="audio/mp3")
+                st.download_button(tr("⬇️ آواز ڈاؤن لوڈ کریں  |  Download Voice Reminder"), audio,
+                                   f"sehat-saathi-reminder-{d['id']}.mp3", "audio/mp3", key=f"dl_voice_{d['id']}")
             coord.log("Reminder Agent", "done", f"Urdu voice reminder generated for dose #{d['id']}." if audio else "Urdu voice generation failed; text shown.")
     st.divider()
     st.subheader(tr("🎙️ بول کر تصدیق کریں — «میں نے دوا لے لی»  |  Voice Confirmation"))
@@ -748,6 +750,22 @@ with tabs[5]:
              "family alert 30 minute tak acknowledge na ho; Simulate button poora ladder demo ke liye foran dikhata hai).")
     if st.button(tr("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose"), key="simulate_alerts_tab"):
         simulate_missed()
+    st.divider()
+    st.subheader(tr("✉️ ای میل سیٹ اپ ٹیسٹ  |  Email Setup Test"))
+    test_email = st.text_input(tr("ٹیسٹ ای میل  |  Test Email Address"), key="test_email_addr")
+    if st.button(tr("ٹیسٹ ای میل بھیجیں  |  Send Test Email"), key="send_test_email_btn"):
+        if not test_email or "@" not in test_email:
+            st.error("Sahi email likhein.\n\nPlease enter a valid email address.")
+        else:
+            from services.notification_service import send_email as _send_test
+            ok, note = _send_test(test_email, "Sehat Saathi AI — Email Setup Test",
+                "السلام علیکم! یہ صحت ساتھی AI کی ٹیسٹ ای میل ہے۔ ای میل الرٹ سیٹ اپ درست کام کر رہا ہے۔\n\n"
+                "Hello! This is a test email from Sehat Saathi AI. Your email alert setup is working correctly.",
+                email_config)
+            if ok:
+                st.success("ٹیسٹ ای میل بھیج دی گئی۔ ان باکس چیک کریں۔\n\nTest email sent. Please check your inbox.")
+            else:
+                st.error(f"ای میل نہیں گئی: {note}\n\nEmail could not be sent: {note}")
     db.record_refill_alerts(con)
     for w in refill_warnings(con):
         st.warning(w)
