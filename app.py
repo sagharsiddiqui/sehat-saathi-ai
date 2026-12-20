@@ -48,6 +48,13 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .emergency-box{direction:rtl;text-align:center;border:4px solid #c62828;border-radius:18px;padding:0.8rem;margin:1rem 0;background:rgba(198,40,40,0.10)}
 .emergency-box .patient-line{color:#c62828}
 button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
+.stApp{background:linear-gradient(180deg,#eef6ee,#ffffff)}
+div[data-testid="stSidebar"]{background:#e3f0e3;border-right:2px solid #2e7d32}
+div[data-testid="stTabs"] button{border-radius:12px 12px 0 0}
+div[data-testid="stTabs"] button[aria-selected="true"]{background:#2e7d32;color:white}
+div[data-testid="stButton"] button{border-radius:12px;border:2px solid #2e7d32}
+div[data-testid="stAlert"]{border-radius:12px}
+input,textarea,select{border-radius:10px !important}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
     try:
