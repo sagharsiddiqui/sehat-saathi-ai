@@ -460,4 +460,11 @@ def load_demo_data(con):
       (today_pkt().isoformat(),pid))
     con.execute("UPDATE medicines SET quantity_remaining=20 WHERE patient_id=? AND name='Paracetamol'",(pid,))
     con.execute("UPDATE medicines SET quantity_remaining=2 WHERE patient_id=? AND name='Cetirizine'",(pid,))
+    # Seed past week so reports/chart show adherence for judges.
+    for back in range(1,7):
+        day=(today_pkt()-timedelta(days=back)).isoformat()
+        for sch in con.execute("SELECT s.id,s.reminder_time FROM schedules s JOIN medicines m ON m.id=s.medicine_id WHERE m.patient_id=?",(pid,)).fetchall():
+            st='Taken' if back%3 else 'Skipped'
+            con.execute("INSERT OR IGNORE INTO doses(schedule_id,dose_date,reminder_time,scheduled_at,status,confirmed_at,input_method) VALUES(?,?,?,?,?,?,?)",
+                (sch["id"],day,sch["reminder_time"],f"{day} {sch['reminder_time']}:00",st,f"{day} {sch['reminder_time']}:05" if st=='Taken' else None,'manual' if st=='Taken' else None))
     con.commit(); record_refill_alerts(con); return pid
