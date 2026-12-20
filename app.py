@@ -309,7 +309,7 @@ def render_patient_mode():
         pid = patients[0]["id"]
     patient = db.get_patient(con, pid)
     urdu(f"السلام علیکم، {patient['name']}!", big=True)
-    urdu("یہ آپ کی آج کی دوائیں ہیں۔")
+    urdu("یہ آپ کی آج کی دوائیں ہیں۔  |  These are your medicines for today.")
     st.caption("Assalam-o-Alaikum! These are your medicines for today.")
     render_emergency_button(patient)
     doses = [d for d in db.list_doses(con) if d["patient_id"] == pid]
@@ -341,7 +341,7 @@ def render_patient_mode():
             f'</div>', unsafe_allow_html=True)
         st.caption(f"{d['medicine_name']} {d['strength'] or ''} · {d['reminder_time']} · {d['status']}")
         if is_taken:
-            urdu("🎉 شاباش! دوا لے لی گئی۔", big=True)
+            urdu("🎉 شاباش! دوا لے لی گئی۔  |  Well done! Medicine taken.", big=True)
             continue
         if d["status"] == "Skipped":
             urdu("یہ دوا نہیں لی گئی۔ نگہداشت کرنے والے کو بتا دیا جائے گا۔")
@@ -349,7 +349,7 @@ def render_patient_mode():
                 urdu(f"وجہ: {db.missed_reason_label(d['missed_reason'])}")
             continue
         if not dose_is_due(d):
-            urdu("⏳ ابھی وقت نہیں ہوا۔ وقت پر یاد دلائیں گے۔")
+            urdu("⏳ ابھی وقت نہیں ہوا۔  |  Not due yet.")
             st.caption("Not due yet — buttons open at dose time.")
             # voice listen still allowed below via listen-only button
             if st.button(tr("🔊 آواز سنیں  |  Listen"), key=f"patient_listen_{d['id']}", use_container_width=True):
