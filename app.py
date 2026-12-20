@@ -166,8 +166,9 @@ with st.sidebar:
                    "Streamlit-only deployment cannot alert while it sleeps. Production fix: cloud DB + scheduled worker (see README).")
 
 st.title("💊 Sehat Saathi AI — صحت ساتھی")
-st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ — Verified schedule · Urdu voice · Voice confirmation · Family alert")
-st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔ "
+st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
+st.caption("Verified schedule · Urdu voice · Voice confirmation · Family alert")
+st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔\n\n"
            "Demo version — use demo/fake data only, do not enter real patient data.")
 st.info("Safety: AI extracts prescription text but does not prescribe or choose doses. "
         "A caregiver must verify every medicine before reminders start.")
@@ -338,7 +339,7 @@ if app_mode == MODE_PATIENT:
 def simulate_missed():
     pending = [d for d in db.list_doses(con) if d["status"] in ("Unconfirmed", "Snoozed")]
     if not pending:
-        st.warning("کوئی باقی خوراک نہیں ہے۔ پہلے ڈیمو شروع کریں۔ (No pending dose to simulate. Load Demo Mode first.)")
+        st.warning("کوئی باقی خوراک نہیں ہے۔ پہلے ڈیمو شروع کریں۔\n\nNo pending dose to simulate. Load Demo Mode first.")
         return
     due = [d for d in pending if dose_is_due(d)]
     simulated_future = False
@@ -354,7 +355,7 @@ def simulate_missed():
     if simulated_future:
         con.execute("UPDATE doses SET status=? WHERE id=?", (prior_status, dose["id"])); con.commit()
         steps = [{"level": 0, "label": "Simulation note",
-                  "note": "اگلی خوراک کا وقت ابھی نہیں ہوا — یہ صرف ڈیمو سیمولیشن تھی، خوراک اصل میں مس نہیں ہوئی۔ (Future dose simulated for demo only; not actually missed.)"}] + steps
+                  "note": "اگلی خوراک کا وقت ابھی نہیں ہوا — یہ صرف ڈیمو سیمولیشن تھی، خوراک اصل میں مس نہیں ہوئی۔\n\nFuture dose simulated for demo only; not actually missed."}] + steps
     coord.log("Family Alert Agent", "done", f"Escalation complete for dose #{dose['id']} ({len(steps)} alert steps recorded).")
     st.session_state["last_simulation"] = steps
     st.rerun()
@@ -382,7 +383,7 @@ with tabs[0]:
     metric_card(st, "وقت پر خوراکوں کی پابندی", f"Adherence of Due Doses — {adh['taken']} of {adh['total']} due doses taken", f"{adh['percent']}%")
     streak = db.adherence_streak(con)
     if streak:
-        st.success(f"🔥 سلسلہ (Streak): آخری {streak} خوراکیں مسلسل لی گئیں۔ (Last {streak} due dose(s) taken in a row.)")
+        st.success(f"🔥 سلسلہ (Streak): آخری {streak} خوراکیں مسلسل لی گئیں۔\n\nLast {streak} due dose(s) taken in a row.")
     db.record_refill_alerts(con)
     for w in refill_warnings(con):
         st.warning(w)
@@ -397,9 +398,9 @@ with tabs[0]:
         st.write(f"{timing_label(d['reminder_time'], d['instructions'])} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**")
     elif doses:
-        st.success("✅ آج کی تمام خوراکیں مکمل ہو گئیں۔ (All of today's doses are resolved.)")
+        st.success("✅ آج کی تمام خوراکیں مکمل ہو گئیں۔\n\nAll of today's doses are resolved.")
     elif m["patients"]:
-        st.write("آج کوئی خوراک نہیں ہے۔ (No doses today.)")
+        st.write("آج کوئی خوراک نہیں ہے۔\n\nNo doses today.")
     else:
         st.write("No unconfirmed doses right now. Load Demo Mode to see the full flow.")
     col_a, col_b = st.columns(2)
@@ -572,14 +573,14 @@ with tabs[2]:
                         for e in edited:
                             name = str(e.get("name") or "").strip()
                             if not name:
-                                raise ValueError("دوا کا نام لازمی ہے۔ (Medicine name is required.)")
+                                raise ValueError("دوا کا نام لازمی ہے۔\n\nMedicine name is required.")
                             times = [db.validate_reminder_time(t)
                                      for t in e["reminder_times"].split(",") if t.strip()]
                             if not times:
-                                raise ValueError("کم از کم ایک وقت لازمی ہے۔ (At least one reminder time is required.)")
+                                raise ValueError("کم از کم ایک وقت لازمی ہے۔\n\nAt least one reminder time is required.")
                             key = (name.lower(), str(e.get("strength") or "").strip().lower())
                             if key in seen_keys:
-                                raise ValueError(f"نقل دوا: {name} دو بار لکھی گئی ہے۔ (Duplicate medicine in this prescription: {name}.)")
+                                raise ValueError(f"نقل دوا: {name} دو بار لکھی گئی ہے۔\n\nDuplicate medicine in this prescription: {name}.")
                             seen_keys.add(key)
                             if db.find_duplicate_medicine(con, pid, name, e.get("strength", "")):
                                 raise ValueError(
@@ -669,7 +670,7 @@ with tabs[4]:
             urdu("⏳ ابھی وقت نہیں ہوا۔")
             st.caption("Not due yet — Taken/Skipped/Snooze open at dose time.")
         if resolved:
-            st.caption("✅ یہ خوراک مکمل ہو چکی ہے۔ (Resolved — status cannot be flipped here.)")
+            st.caption("✅ یہ خوراک مکمل ہو چکی ہے۔\n\nResolved — status cannot be flipped here.")
         reason_sel = st.selectbox("نہ لینے کی وجہ  |  Reason if skipped",
                                   [c for c, _, _ in db.MISSED_REASONS],
                                   format_func=db.missed_reason_label, key=f"reason_{d['id']}",
@@ -712,7 +713,7 @@ with tabs[4]:
                 if status == "Snoozed":
                     db.snooze_dose(con, vid, 10)
                     coord.log("Voice Assistant Agent", "done", "Voice: baad mein — dose snoozed 10 minutes.")
-                    st.success("ٹھیک ہے، 10 منٹ بعد یاد دلائیں گے۔ (Snoozed.)"); st.rerun()
+                    st.success("ٹھیک ہے، 10 منٹ بعد یاد دلائیں گے۔\n\nSnoozed."); st.rerun()
                 elif status:
                     db.set_dose_status(con, vid, status, "voice")
                     coord.log("Voice Assistant Agent", "done", f"Voice confirmation understood: {status}.")
@@ -795,7 +796,7 @@ with tabs[6]:
             st.bar_chart(wdf.set_index("Day")["Adherence %"])
         st.dataframe(wdf, width='stretch')
     else:
-        st.write("ابھی ہفتہ وار ڈیٹا نہیں ہے۔ (No weekly data yet — load Demo Mode.)")
+        st.write("ابھی ہفتہ وار ڈیٹا نہیں ہے۔\n\nNo weekly data yet — load Demo Mode.")
     rows = db.per_medicine_adherence(con)
     if rows:
         df = pd.DataFrame([{
