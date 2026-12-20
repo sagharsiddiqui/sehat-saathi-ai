@@ -8,6 +8,8 @@ SPEECH_VOLUME = "+10%"  # slightly louder for clarity
 # them correctly instead of guessing at Latin spelling.
 MEDICINE_URDU = {
     "paracetamol": "پیراسیٹامول",
+    "oxprelol": "اوکسپریلول", "betaloc": "بیٹالوک", "betalloc": "بیٹالوک",
+    "dorzolamidum": "ڈورزولامائیڈم", "cimetidine": "سائمیٹیڈین", "klavucid": "کلاویوسڈ", "nims": "نمز",
     "panadol": "پیناڈول",
     "cetirizine": "سیٹریزین",
     "levocetirizine": "لیووسیٹریزین",
