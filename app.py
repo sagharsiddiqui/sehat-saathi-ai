@@ -955,9 +955,10 @@ with tabs[6]:
         } for r in rows])
         st.dataframe(df, width='stretch')
         st.bar_chart(df.set_index("Medicine")["Adherence %"])
-        st.download_button(tr("رپورٹ ڈاؤن لوڈ کریں  |  Download CSV"), csv_safe(df).to_csv(index=False).encode(),
+        _dc=st.columns(2)
+        _dc[0].download_button(tr("رپورٹ ڈاؤن لوڈ کریں  |  Download CSV"), csv_safe(df).to_csv(index=False).encode(),
                            "sehat_saathi_adherence.csv", "text/csv", key="csv_btn")
-        st.download_button(tr("📄 رپورٹ PDF ڈاؤن لوڈ کریں  |  Download PDF Report"), make_pdf(df,"Sehat Saathi AI - Adherence Report"),
+        _dc[1].download_button(tr("📄 رپورٹ PDF ڈاؤن لوڈ کریں  |  Download PDF Report"), make_pdf(df,"Sehat Saathi AI - Adherence Report"),
                            "sehat_saathi_adherence.pdf", "application/pdf", key="pdf_btn")
     else:
         st.write("No dose data yet.")
@@ -974,10 +975,11 @@ with tabs[6]:
             "Family Email": mask_email(h["family_email"]), "Family Phone": mask_phone(h["family_phone"]),
         } for h in history])
         st.dataframe(hdf, width='stretch')
-        st.download_button(tr("تفصیلی رپورٹ ڈاؤن لوڈ کریں  |  Download Dose History CSV"),
+        _hc=st.columns(2)
+        _hc[0].download_button(tr("تفصیلی رپورٹ ڈاؤن لوڈ کریں  |  Download Dose History CSV"),
                            csv_safe(hdf).to_csv(index=False).encode(),
                            "sehat_saathi_dose_history.csv", "text/csv", key="history_csv_btn")
-        st.download_button(tr("📄 تفصیلی رپورٹ PDF ڈاؤن لوڈ کریں  |  Download Dose History PDF"), make_pdf(hdf,"Sehat Saathi AI - Dose History"),
+        _hc[1].download_button(tr("📄 تفصیلی رپورٹ PDF ڈاؤن لوڈ کریں  |  Download Dose History PDF"), make_pdf(hdf,"Sehat Saathi AI - Dose History"),
                            "sehat_saathi_dose_history.pdf", "application/pdf", key="history_pdf_btn")
 
 st.caption("ہیکاتھون پروٹوٹائپ ہے۔ اے آئی تشخیص یا خوراک کا فیصلہ نہیں کرتی — نگہداشت کرنے والے کی تصدیق ضروری ہے۔\n\n"
