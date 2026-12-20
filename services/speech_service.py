@@ -80,6 +80,13 @@ MEDICINE_URDU = {
     "ventolin": "وینٹولن",
     "seretide": "سیرے ٹائیڈ",
     "symbicort": "سمبی کورٹ",
+    "calpol": "کالپول", "ponstan": "پونسٹان", "ascard": "اسکارڈ", "voltral": "وولٹرل",
+    "amoxil": "اموکسل", "cefspan": "سیف اسپین", "azomax": "ایزومیکس", "septran": "سیپٹران",
+    "norvasc": "نورواسک", "lasix": "لیسکس", "tenormin": "ٹینورمن", "glucophage": "گلوکوفیج",
+    "getryl": "گیٹرل", "risek": "رائزک", "nexium": "نیکسیم", "gaviscon": "گیویسکون",
+    "rigix": "رجکس", "telfast": "ٹیلفاسٹ", "singulair": "سنگولئیر", "neurobion": "نیوروبیان",
+    "surbex-z": "سربیکس زیڈ", "caltrate": "کالٹریٹ", "bisoprolol": "بائیسوپرولول",
+    "enalapril": "اینالاپرل", "sitagliptin": "سیٹاگلپٹن", "empagliflozin": "ایمپاگلیفلوزن",
 }
 
 _ONES = ["صفر", "ایک", "دو", "تین", "چار", "پانچ", "چھ", "سات", "آٹھ", "نو", "دس",
