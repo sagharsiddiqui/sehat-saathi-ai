@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from database import db
-from services.notification_service import send_email, alert_message, whatsapp_link
+from services.notification_service import send_email, alert_message, alert_email_html, whatsapp_link
 
 LEVELS={1:"Patient reminder repeated",2:"Family Alert",3:"Second contact escalation"}
 LEVEL3_AFTER_MINUTES=30
@@ -17,7 +17,8 @@ def _family_alert(con,dose,level,recipient_name,recipient_email,recipient_phone,
         if existing:
             results.append((existing,False,"Email alert already recorded earlier — not re-sent."))
         else:
-            ok,note=send_email(recipient_email,"Sehat Saathi — Dose Miss Alert",msg,email_config)
+            subject=f"🔴 Sehat Saathi Alert — {dose['patient_name']}: {dose['medicine_name']} dose not confirmed"
+            ok,note=send_email(recipient_email,subject,msg,email_config,html_body=alert_email_html(dose))
             row2,created2=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_email,"email",note,sent_at=now.isoformat(timespec="seconds") if now else None)
             results.append((row2,created2,note))
     link=whatsapp_link(recipient_phone,msg)

@@ -90,3 +90,7 @@ def test_urdu_voice_intents_and_texts():
     dose={"patient_name":"Demo Patient","medicine_name":"Paracetamol","strength":"500 mg","scheduled_at":"2026-12-20T08:00:00"}
     msg=alert_message(dose)
     assert "صحت ساتھی الرٹ" in msg and "Sehat Saathi Alert" in msg
+    assert "*مریض:* Demo Patient" in msg and "20 Dec 2026, 08:00 AM PKT" in msg
+    from services.notification_service import alert_email_html
+    html_body=alert_email_html({**dose,"patient_name":"<b>Demo</b>"})
+    assert "&lt;b&gt;Demo&lt;/b&gt;" in html_body and "Sehat Saathi Alert" in html_body
