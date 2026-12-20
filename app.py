@@ -187,15 +187,15 @@ with st.sidebar:
                 icon = "✅" if item["status"] == "done" else "⏳" if item["status"] == "working" else "⚠️"
                 st.write(f"{icon} **{item['agent']}** — {item['detail']}")
         else:
-            st.write("No agent activity yet. Upload a prescription or simulate a missed dose.")
+            st.write("ابھی کوئی سرگرمی نہیں ہے۔ نسخہ اپلوڈ کریں یا خوراک چھوٹنے کا ڈیمو چلائیں۔\n\nNo agent activity yet. Upload a prescription or simulate a missed dose.")
         st.divider()
         if st.button(tr("🎬 ڈیمو شروع کریں  |  One-Click Demo Mode"), key="demo_mode_btn"):
             pid = db.load_demo_data(con)
             coord.log("Monitoring Agent", "done", "Demo patient and today's doses loaded.")
             st.success(f"Demo mode loaded (Demo Patient ID {pid}).")
             st.rerun()
-        st.caption("⚠️ Honest limitation: reminders/alerts need this app or the alert worker running. "
-                   "Streamlit-only deployment cannot alert while it sleeps. Production fix: cloud DB + scheduled worker (see README).")
+        st.caption("⚠️ ایماندارانہ حد: یاد دہانی اور الرٹ کے لیے یہ ایپ یا الرٹ ورکر چلنا ضروری ہے۔\n\n"
+                   "Honest limitation: reminders/alerts need this app or the alert worker running. Streamlit-only deployment cannot alert while it sleeps.")
 
 _lang=st.session_state.get("ui_lang","both")
 st.title("💊 صحت ساتھی" if _lang=="urdu" else "💊 Sehat Saathi AI" if _lang=="english" else "💊 Sehat Saathi AI — صحت ساتھی")
@@ -205,8 +205,8 @@ if _lang!="urdu":
     st.caption("Verified schedule · Urdu voice · Voice confirmation · Family alert")
 st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔\n\n"
            "Demo version — use demo/fake data only, do not enter real patient data.")
-st.info("Safety: AI extracts prescription text but does not prescribe or choose doses. "
-        "A caregiver must verify every medicine before reminders start.")
+st.info("حفاظت: AI نسخہ پڑھتی ہے لیکن دوا یا خوراک کا فیصلہ نہیں کرتی۔ نگہداشت کرنے والا ہر دوا کی تصدیق کرے۔\n\n"
+        "Safety: AI extracts prescription text but does not prescribe or choose doses. A caregiver must verify every medicine before reminders start.")
 groq_key = secret("GROQ_API_KEY")
 if not groq_key:
     st.info("Demo mode: no GROQ_API_KEY configured. Sample extraction and manual confirmation work; "
@@ -881,5 +881,5 @@ with tabs[6]:
                            csv_safe(hdf).to_csv(index=False).encode(),
                            "sehat_saathi_dose_history.csv", "text/csv", key="history_csv_btn")
 
-st.caption("Hackathon prototype. AI does not diagnose or decide doses — caregiver verification is required. "
-           "Alerts need the app or alert_worker.py running with a shared database; see README for production architecture.")
+st.caption("ہیکاتھون پروٹوٹائپ ہے۔ AI تشخیص یا خوراک کا فیصلہ نہیں کرتی — نگہداشت کرنے والے کی تصدیق ضروری ہے۔\n\n"
+           "Hackathon prototype. AI does not diagnose or decide doses — caregiver verification is required.")
