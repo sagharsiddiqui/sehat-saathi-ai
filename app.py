@@ -39,10 +39,10 @@ div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] div{font-weigh
 div[data-testid="stMarkdownContainer"] p,div[data-testid="stCaptionContainer"] p,label p{font-weight:600;line-height:1.8}
 div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 /* Patient Mode: huge simple cards for elderly users */
-.patient-card{direction:rtl;text-align:right;border:3px solid #2e7d32;border-radius:18px;padding:1rem 1.2rem;margin:0.6rem 0;background:rgba(46,125,50,0.06)}
+.patient-card{direction:rtl;text-align:right;display:flex;flex-direction:column;gap:0.2rem;border:3px solid #2e7d32;border-radius:18px;padding:1rem 1.2rem;margin:0.6rem 0;background:rgba(46,125,50,0.06)}
 .patient-card.next{border-color:#e65100;background:rgba(230,81,0,0.10);box-shadow:0 0 0 3px rgba(230,81,0,0.25)}
 .patient-card.taken{border-color:#2e7d32;background:rgba(46,125,50,0.14)}
-.patient-med{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:2.3rem;line-height:2.4;font-weight:800}
+.patient-med{direction:rtl;font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:2.3rem;line-height:2.4;font-weight:800}
 .patient-line{font-family:'Noto Naskh Arabic',serif;font-size:1.6rem;line-height:2.1;font-weight:700}
 .patient-status{font-family:'Noto Naskh Arabic',serif;font-size:1.5rem;line-height:2;font-weight:800}
 .emergency-box{direction:rtl;text-align:center;border:4px solid #c62828;border-radius:18px;padding:0.8rem;margin:1rem 0;background:rgba(198,40,40,0.10)}
