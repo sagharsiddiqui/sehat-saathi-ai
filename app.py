@@ -140,6 +140,10 @@ if _ack_dose:
         for _r in _rows:
             db.acknowledge_alert(con, _r["id"], by="Family (alert link)")
         st.session_state["ack_done"] = len(_rows)
+        st.title("💊 صحت ساتھی")
+        st.success("✅ شکریہ! آپ کی تصدیق موصول ہو گئی ہے۔ خاندان کو مزید الرٹ نہیں بھیجا جائے گا۔\n\n"
+                   "Thank you! Your acknowledgement was received. No further family alerts will be sent for this dose.")
+        st.stop()
     except Exception:
         pass
 coord = Coordinator(st.session_state)
