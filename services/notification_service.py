@@ -2,10 +2,22 @@ import html, os, smtplib, urllib.parse
 from datetime import datetime
 from email.message import EmailMessage
 
+def _digits(phone):
+    return "".join(ch for ch in (phone or "") if ch.isdigit())
 def whatsapp_link(phone,message):
-    digits="".join(ch for ch in (phone or "") if ch.isdigit())
+    digits=_digits(phone)
     if not digits: return None
     return f"https://wa.me/{digits}?text={urllib.parse.quote(message)}"
+def whatsapp_app_link(phone,message):
+    """Direct WhatsApp app deep link (no app/web chooser prompt)."""
+    digits=_digits(phone)
+    if not digits: return None
+    return f"whatsapp://send?phone={digits}&text={urllib.parse.quote(message)}"
+def whatsapp_web_link(phone,message):
+    """WhatsApp Web fallback (opens logged-in web session directly)."""
+    digits=_digits(phone)
+    if not digits: return None
+    return f"https://web.whatsapp.com/send?phone={digits}&text={urllib.parse.quote(message)}"
 
 def send_email(to,subject,body,config=None,html_body=None):
     cfg=config or {}

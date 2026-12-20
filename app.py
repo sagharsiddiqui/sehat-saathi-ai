@@ -13,7 +13,7 @@ from agents.translation_agent import timing_label, urdu_instruction
 from agents.voice_assistant_agent import interpret_confirmation
 from database import db
 from services.groq_service import get_secret, transcribe_audio
-from services.notification_service import alert_message, whatsapp_link
+from services.notification_service import alert_message, whatsapp_link, whatsapp_app_link, whatsapp_web_link
 from services.scheduler_service import check_due_and_escalate
 from services.speech_service import (dosage_urdu, medicine_name_urdu, reminder_text,
                                      spoken_time_urdu, strength_urdu, urdu_tts)
@@ -66,6 +66,33 @@ def csv_safe(df):
     for col in out.columns:
         out[col]=out[col].map(db.csv_safe_value)
     return out
+
+def whatsapp_smart_button(phone, message, label="WhatsApp par family ko bhejein"):
+    """App-first WhatsApp button: tries the WhatsApp app directly; if the app
+    does not take over within ~1.8s (not installed), opens WhatsApp Web.
+    No app/web chooser prompt."""
+    app_link = whatsapp_app_link(phone, message)
+    web_link = whatsapp_web_link(phone, message)
+    if not app_link:
+        return False
+    import streamlit.components.v1 as components
+    components.html(f"""
+    <button id="wa-btn" style="background:#128C4B;color:#fff;border:none;border-radius:10px;
+      padding:12px 20px;font-size:17px;font-weight:700;cursor:pointer;width:100%">
+      {html.escape(label)}</button>
+    <script>
+    document.getElementById('wa-btn').addEventListener('click', function() {{
+      var start = Date.now();
+      window.top.location.href = {app_link!r};
+      setTimeout(function() {{
+        if (!document.hidden && Date.now() - start < 3000) {{
+          window.open({web_link!r}, '_blank');
+        }}
+      }}, 1800);
+    }});
+    </script>""", height=58)
+    return True
+
 def dose_is_due(d,now=None):
     now=now or db.now_pkt()
     try: return datetime.fromisoformat(d["scheduled_at"])<=now
@@ -163,14 +190,16 @@ def render_emergency_button(patient):
         row, dose, msg = db.create_emergency_alert(con, patient["id"])
         link = whatsapp_link(patient["family_phone"], msg)
         st.session_state["emergency_done"] = {
-            "patient_id": patient["id"], "link": link, "logged": row is not None}
+            "patient_id": patient["id"], "link": link, "logged": row is not None,
+            "phone": patient["family_phone"], "msg": msg}
         st.rerun()
     done = st.session_state.get("emergency_done")
     if done and done.get("patient_id") == patient["id"]:
         if done.get("logged") and done.get("link"):
             urdu("✅ مدد کا الرٹ ریکارڈ ہو گیا ہے۔ آرام سے بیٹھیں۔", big=True)
             st.caption("Emergency alert recorded. WhatsApp is click-to-send only — tap the link below to actually send it; it is not auto-sent.")
-            st.markdown(f"[📲 WhatsApp par family ko foran bhejein]({done['link']})")
+            whatsapp_smart_button(done.get("phone"), done.get("msg",""),
+                                  "WhatsApp par family ko foran bhejein")
         elif done.get("logged"):
             urdu("⚠️ مدد کا الرٹ ایپ میں ریکارڈ ہو گیا ہے، لیکن گھر والوں کا WhatsApp نمبر موجود نہیں۔", big=True)
             st.caption("Alert recorded in app log only — family was NOT notified automatically. Please call family or ask caregiver to add a WhatsApp number.")
@@ -705,9 +734,10 @@ with tabs[5]:
     doses = [d for d in db.list_doses(con) if d["status"] == "Missed / Alerted"]
     for d in doses:
         link = whatsapp_link(d["family_phone"], alert_message(d))
+        wa_msg = alert_message(d)
         st.error(f"🔴 {esc(d['patient_name'])} — {esc(d['medicine_name'])} {esc(d['strength'])} dose {format_pkt(d['scheduled_at'])} confirm nahi hui.")
         if link:
-            st.markdown(f"[📲 WhatsApp par family ko bhejein]({link})")
+            whatsapp_smart_button(d["family_phone"], wa_msg)
         else:
             st.caption("Family WhatsApp number nahi diya gaya — in-app/email alert log mein record hai.")
     alerts = db.list_alerts(con, 50)
