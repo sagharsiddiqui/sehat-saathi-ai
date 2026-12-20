@@ -328,7 +328,7 @@ def render_patient_mode():
         med_urdu = medicine_name_urdu(d["medicine_name"])
         strength = strength_urdu(d["strength"] or "")
         dose_line = dosage_urdu(d["dosage"] or "")
-        food = timing_label(d["reminder_time"], d["instructions"])
+        food = tr(timing_label(d["reminder_time"], d["instructions"]))
         when = spoken_time_urdu(d["reminder_time"])
         _lang_now=st.session_state.get("ui_lang","both")
         heading = ("⭐ اگلی دوا" if is_next else "آج کی دوا") if _lang_now!="english" else ("⭐ Next medicine" if is_next else "Today's medicine")
@@ -485,7 +485,7 @@ with tabs[0]:
         d = upcoming[0]
         st.subheader(tr("⏰ اگلی خوراک  |  Next / Due Dose"))
         st.markdown(f"### {esc(d['patient_name'])} — {esc(d['medicine_name'])} {esc(d['strength'])}")
-        st.write(f"{timing_label(d['reminder_time'], d['instructions'])} · {d['dosage'] or ''} · "
+        st.write(f"{tr(timing_label(d['reminder_time'], d['instructions']))} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**")
     elif doses:
         st.success("✅ آج کی تمام خوراکیں مکمل ہو گئیں۔\n\nAll of today's doses are resolved.")
@@ -712,7 +712,7 @@ with tabs[3]:
     if schedules:
         for s in schedules:
             st.markdown(f"**{esc(s['patient_name'])} — {esc(s['medicine_name'])} {esc(s['strength'])}** · "
-                        f"{timing_label(s['reminder_time'], s['instructions'])} · {s['reminder_time']} · "
+                        f"{tr(timing_label(s['reminder_time'], s['instructions']))} · {s['reminder_time']} · "
                         f"{s['dosage'] or ''} · {s['frequency'] or ''}")
         st.dataframe(pd.DataFrame([{
             "Patient": s["patient_name"], "Medicine": s["medicine_name"], "Strength": s["strength"] or "—",
@@ -757,7 +757,7 @@ with tabs[4]:
         st.write("No doses today. Load Demo Mode.")
     for d in doses:
         st.markdown(f"### {esc(d['patient_name'])} — {esc(d['medicine_name'])} {esc(d['strength'])}")
-        st.write(f"{timing_label(d['reminder_time'], d['instructions'])} · {d['dosage'] or ''} · "
+        st.write(f"{tr(timing_label(d['reminder_time'], d['instructions']))} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**"
                  + (f" · Snoozed until {format_pkt(d['snoozed_until'])}" if d["snoozed_until"] else "")
                  + (f" · وجہ  |  Reason: {db.missed_reason_label(d['missed_reason'])}" if d["missed_reason"] else "")
