@@ -421,9 +421,25 @@ with tabs[1]:
         p = db.get_patient(con, pid_sel)
         new_name = st.text_input("Edit Name", value=p["name"], key=f"edit_name_{pid_sel}")
         new_age = st.number_input("Edit Age", min_value=0, max_value=150, value=int(p["age"]), key=f"edit_age_{pid_sel}")
+        gender_opts = ["", "Female", "Male", "Other"]
+        new_gender = st.selectbox("Edit Gender", gender_opts,
+                                  index=gender_opts.index(p["gender"]) if p["gender"] in gender_opts else 0,
+                                  key=f"edit_gender_{pid_sel}")
+        new_conditions = st.text_input("Edit Medical Conditions / Notes", value=p["conditions"] or "", key=f"edit_conditions_{pid_sel}")
+        new_phone = st.text_input("Edit Patient Phone", value=p["phone"] or "", key=f"edit_phone_{pid_sel}")
+        new_fam_name = st.text_input("Edit Family Contact Name", value=p["family_name"] or "", key=f"edit_fam_name_{pid_sel}")
+        new_fam_email = st.text_input("Edit Family Email", value=p["family_email"] or "", key=f"edit_fam_email_{pid_sel}")
+        new_fam_phone = st.text_input("Edit Family WhatsApp Phone (with country code)", value=p["family_phone"] or "", key=f"edit_fam_phone_{pid_sel}")
+        new_fam2_name = st.text_input("Edit Second Family Contact Name (escalation)", value=p["family2_name"] or "", key=f"edit_fam2_name_{pid_sel}")
+        new_fam2_email = st.text_input("Edit Second Family Email", value=p["family2_email"] or "", key=f"edit_fam2_email_{pid_sel}")
+        new_fam2_phone = st.text_input("Edit Second Family WhatsApp Phone", value=p["family2_phone"] or "", key=f"edit_fam2_phone_{pid_sel}")
         if st.button("Save Changes", key="edit_save"):
             try:
-                db.update_patient(con, pid_sel, name=new_name, age=new_age)
+                db.update_patient(con, pid_sel, name=new_name, age=new_age, gender=new_gender,
+                                  conditions=new_conditions, phone=new_phone, family_name=new_fam_name,
+                                  family_email=new_fam_email, family_phone=new_fam_phone,
+                                  family2_name=new_fam2_name, family2_email=new_fam2_email,
+                                  family2_phone=new_fam2_phone)
                 st.success("Patient updated."); st.rerun()
             except ValueError as e:
                 st.error(str(e))

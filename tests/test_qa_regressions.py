@@ -121,6 +121,19 @@ def test_app_edit_patient_loads_selected(tmp_path,monkeypatch):
     assert [x for x in at.text_input if x.key==f"edit_name_{b}"][0].value=="Second"
     assert [x for x in at.number_input if x.key==f"edit_age_{b}"][0].value==70
 
+def test_app_edit_family_contacts(tmp_path,monkeypatch):
+    c=db.init_db(str(tmp_path/"app.db"))
+    pid=db.add_patient(c,"Contact Patient",65,family_email="old@example.com",family_phone="923001111111"); c.close()
+    at=run_app(tmp_path,monkeypatch)
+    assert [x for x in at.text_input if x.key==f"edit_fam_email_{pid}"][0].value=="old@example.com"
+    [x for x in at.text_input if x.key==f"edit_fam_email_{pid}"][0].set_value("new@example.com")
+    [x for x in at.text_input if x.key==f"edit_fam_phone_{pid}"][0].set_value("923002222222")
+    [x for x in at.text_input if x.key==f"edit_fam2_email_{pid}"][0].set_value("second@example.com")
+    [b for b in at.button if b.key=="edit_save"][0].click().run()
+    c=db.init_db(str(tmp_path/"app.db")); p=db.get_patient(c,pid); c.close()
+    assert p["family_email"]=="new@example.com" and p["family_phone"]=="923002222222"
+    assert p["family2_email"]=="second@example.com"
+
 def test_app_add_form_clears_and_demo_delete_protected(tmp_path,monkeypatch):
     at=run_app(tmp_path,monkeypatch)
     [x for x in at.text_input if x.key=="p_name"][0].set_value("New Patient")
