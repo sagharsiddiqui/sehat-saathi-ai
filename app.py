@@ -898,7 +898,8 @@ with tabs[5]:
         for a in unack:
             _ack_lang=st.session_state.get("ui_lang","both")
             _ack_word={"urdu":"تصدیق کریں","english":"Acknowledge"}.get(_ack_lang,"تصدیق کریں | Acknowledge")
-            if st.button(f"✅ {a['patient_name']} — {a['medicine_name']} · {format_pkt(a['sent_at'])} · {_ack_word}", key=f"ack_{a['id']}"):
+            st.markdown(f'<div style="background:#fff8e1;border:2px solid #F59E0B;border-radius:14px;padding:0.8rem 1rem;margin:0.6rem 0"><b>🔔 {esc(a["patient_name"])} — {esc(a["medicine_name"])}</b><br><small>{format_pkt(a["sent_at"])}</small></div>', unsafe_allow_html=True)
+            if st.button(f"✅ {_ack_word}", key=f"ack_{a['id']}", use_container_width=True):
                 acknowledge(con, a["id"], by="Family")
                 coord.log("Family Alert Agent", "done", f"Alert #{a['id']} acknowledged by family.")
                 st.rerun()
