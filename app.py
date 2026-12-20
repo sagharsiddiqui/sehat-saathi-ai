@@ -68,28 +68,27 @@ def csv_safe(df):
     return out
 
 def whatsapp_smart_button(phone, message, label="WhatsApp par family ko bhejein"):
-    """App-first WhatsApp button: main button opens the WhatsApp app directly
-    (whatsapp:// deep link, no app/web chooser); small fallback link opens
-    WhatsApp Web for devices without the app."""
+    """ONE WhatsApp button only: opens the WhatsApp app directly; if the app
+    does not take over in ~1.8s (not installed), opens WhatsApp Web in a new
+    tab automatically. No two options, no chooser prompt."""
     app_link = whatsapp_app_link(phone, message)
     web_link = whatsapp_web_link(phone, message)
     if not app_link:
         return False
-    st.markdown(
-        f'<a href="{html.escape(app_link, quote=True)}" target="_blank" rel="noopener" '
-        f'style="display:block;text-align:center;background:#128C4B;color:#ffffff;'
-        f'padding:14px 20px;border-radius:10px;font-size:18px;font-weight:700;'
-        f'text-decoration:none">{html.escape(label)}</a>',
-        unsafe_allow_html=True)
-    st.markdown(
-        f'App na khule to <a href="{html.escape(web_link, quote=True)}" target="_blank" '
-        f'rel="noopener">WhatsApp Web par bhejein</a>', unsafe_allow_html=True)
+    import streamlit.components.v1 as components
+    components.html(f"""
+    <a id="wa-btn" href="{html.escape(app_link, quote=True)}" target="_top"
+       style="display:block;text-align:center;background:#128C4B;color:#ffffff;
+       padding:14px 20px;border-radius:10px;font-size:18px;font-weight:700;
+       text-decoration:none;font-family:sans-serif">{html.escape(label)}</a>
+    <script>
+    document.getElementById('wa-btn').addEventListener('click', function() {{
+      setTimeout(function() {{
+        if (!document.hidden) window.open({web_link!r}, '_blank');
+      }}, 1800);
+    }});
+    </script>""", height=58)
     return True
-def dose_is_due(d,now=None):
-    now=now or db.now_pkt()
-    try: return datetime.fromisoformat(d["scheduled_at"])<=now
-    except Exception: return True
-
 def secret(name):
     return get_secret(name, st)
 
