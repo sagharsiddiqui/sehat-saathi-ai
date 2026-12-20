@@ -52,7 +52,7 @@ button[kind=primary]{background:#c62828 !important;border-color:#c62828 !importa
 div[data-testid="stSidebar"]{background:linear-gradient(180deg,#e8f5e9,#ffffff);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800}
 div[data-testid="stTabs"] button{border-radius:12px 12px 0 0}
 div[data-testid="stTabs"] button[aria-selected="true"]{background:#2e7d32;color:white}
-div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#2e7d32,#66bb6a);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,125,50,.45)}
+div[data-testid="stDownloadButton"] button{border-radius:14px;background:linear-gradient(135deg,#14532d,#2e7d32);color:white;font-weight:800;box-shadow:0 4px 14px rgba(20,83,45,.35)} div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#2e7d32,#66bb6a);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,125,50,.45)}
 div[data-testid="stAlert"]{border-radius:16px;border:2px solid #a5d6a7;box-shadow:0 4px 14px rgba(46,125,50,.15);font-weight:700}
 input,textarea,select{border-radius:10px !important}
 div[data-testid="stDataFrame"]{border:2px solid #2e7d32;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(46,125,50,.18)}
