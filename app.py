@@ -806,9 +806,8 @@ with tabs[4]:
 # ---------- Family Alerts ----------
 with tabs[5]:
     st.subheader(tr("خاندان کے الرٹ اور لاگ  |  Family Alerts & Log"))
-    st.write("Flow: Dose Due → Reminder Repeated → Grace Period Over → Family Alert (in-app + email if configured + WhatsApp click-to-send) "
-             "→ Family Acknowledge → Second Contact Escalation (asal system mein dusra alert tab jata hai jab pehla "
-             "family alert 30 minute tak acknowledge na ho; Simulate button poora ladder demo ke liye foran dikhata hai).")
+    st.write("ترتیب: خوراک کا وقت → یاد دہانی دوبارہ → مہلت ختم → خاندان کو الرٹ (ایپ + ای میل + واٹس ایپ) → خاندان کی تصدیق → دوسرے رابطے کو الرٹ۔ اصل نظام میں دوسرا الرٹ تب جاتا ہے جب پہلا 30 منٹ تک تصدیق نہ ہو؛ ڈیمو بٹن پورا سلسلہ فوراً دکھاتا ہے۔\n\n"
+             "Flow: Dose Due → Reminder Repeated → Grace Period Over → Family Alert (in-app + email + WhatsApp) → Family Acknowledge → Second Contact. In the real system the second alert goes only if the first is not acknowledged in 30 minutes; the Simulate button shows the full ladder instantly for demo.")
     if st.button(tr("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose"), key="simulate_alerts_tab"):
         simulate_missed()
     st.divider()
