@@ -47,6 +47,7 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .patient-status{font-family:'Noto Naskh Arabic',serif;font-size:1.5rem;line-height:2;font-weight:800}
 .emergency-box{direction:rtl;text-align:center;border:4px solid #c62828;border-radius:18px;padding:0.8rem;margin:1rem 0;background:rgba(198,40,40,0.10)}
 .emergency-box .patient-line{color:#c62828}
+button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
     try:
@@ -254,7 +255,7 @@ def render_emergency_button(patient):
     st.markdown('<div class="emergency-box"><div class="patient-line">'
                 + trm('اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔\n\nIf you feel unwell or need help, press this button.')+'</div></div>',
                 unsafe_allow_html=True)
-    if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}",
+    if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}", type="primary",
                  type="primary", use_container_width=True):
         row, dose, msg = db.create_emergency_alert(con, patient["id"])
         # Emergency: email family automatically — patient may not be able to tap WhatsApp.
