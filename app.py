@@ -183,10 +183,9 @@ with st.sidebar:
     st.header(tr("موڈ منتخب کریں  |  Choose Mode"))
     if "app_mode" not in st.session_state:
         st.session_state["app_mode"]=MODE_CAREGIVER
-    _mc1,_mc2=st.columns(2)
-    if _mc1.button(("● " if st.session_state["app_mode"]==MODE_CAREGIVER else "○ ")+tr(MODE_CAREGIVER), key="mode_caregiver_btn", use_container_width=True):
+    if st.button(("● " if st.session_state["app_mode"]==MODE_CAREGIVER else "○ ")+tr(MODE_CAREGIVER), key="mode_caregiver_btn", use_container_width=True):
         st.session_state["app_mode"]=MODE_CAREGIVER; st.rerun()
-    if _mc2.button(("● " if st.session_state["app_mode"]==MODE_PATIENT else "○ ")+tr(MODE_PATIENT), key="mode_patient_btn", use_container_width=True):
+    if st.button(("● " if st.session_state["app_mode"]==MODE_PATIENT else "○ ")+tr(MODE_PATIENT), key="mode_patient_btn", use_container_width=True):
         st.session_state["app_mode"]=MODE_PATIENT; st.rerun()
     app_mode=st.session_state["app_mode"]
     st.caption("مریض موڈ بزرگ مریض کے لیے سادہ اسکرین ہے۔\n\n"
