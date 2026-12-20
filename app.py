@@ -32,8 +32,8 @@ st.markdown("""<style>
 h1,h2,h3{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',sans-serif !important;font-weight:700 !important;line-height:2.2 !important;padding:0.2em 0;overflow:visible}
 div[data-testid="stButton"] button{color:white !important;text-shadow:0 1px 2px rgba(0,0,0,.35);font-family:'Noto Naskh Arabic',sans-serif;font-size:1.2rem;font-weight:700;line-height:1.9;padding:0.7rem 1rem;height:auto;min-height:3.2rem;white-space:normal;overflow:visible}
 div[data-testid="stButton"] button p{line-height:1.9;overflow:visible}
-div[data-testid="stTabs"] button{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.15rem;font-weight:700;line-height:1.9;height:auto;min-height:3rem;padding:0.5rem 0.8rem;white-space:normal;overflow:visible}
-div[data-testid="stTabs"] button p{line-height:1.9;overflow:visible}
+div[data-testid="stTabs"] [data-baseweb="tab"]{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.15rem;font-weight:700;line-height:1.9;height:auto;min-height:3rem;padding:0.5rem 0.8rem;white-space:normal;overflow:visible}
+div[data-testid="stTabs"] [data-baseweb="tab"] p{line-height:1.9;overflow:visible}
 div[data-testid="stMetricLabel"],div[data-testid="stMetricLabel"] p{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.1rem;font-weight:700;line-height:1.9;overflow:visible}
 div[data-testid="stMetricValue"],div[data-testid="stMetricValue"] div{font-weight:800}
 div[data-testid="stMarkdownContainer"] p,div[data-testid="stCaptionContainer"] p,label p{font-weight:600;line-height:1.8}
@@ -50,8 +50,8 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
 .stApp{background:linear-gradient(180deg,#fdfbf5,#eef6ee)} h1{color:#14532d}
 div[data-testid="stSidebar"]{background:linear-gradient(180deg,#F5FAFA,#e0f2f1);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important;color:white !important}
-div[data-testid="stTabs"] button{border-radius:14px !important;background:#e0f2f1 !important;margin:0 4px !important;padding:0.8rem 1.2rem !important}
-div[data-testid="stTabs"] button[aria-selected="true"]{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important;color:white !important;box-shadow:0 4px 12px rgba(14,124,134,.35)}
+div[data-testid="stTabs"] [data-baseweb="tab"]{border-radius:14px !important;background:#e0f2f1 !important;margin:0 4px !important;padding:0.8rem 1.2rem !important}
+div[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important;color:white !important;box-shadow:0 4px 12px rgba(14,124,134,.35)}
 div[data-testid="stDownloadButton"] button{border-radius:14px;background:linear-gradient(135deg,#00695c,#26a69a);color:white;font-weight:800;box-shadow:0 4px 14px rgba(20,83,45,.35)} div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#00838f,#26c6da);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px)}
 div[data-testid="stHorizontalBlock"]>div:nth-child(1) div[data-testid="stButton"] button{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important}
 div[data-testid="stHorizontalBlock"]>div:nth-child(2) div[data-testid="stButton"] button{background:linear-gradient(135deg,#F59E0B,#fbbf24) !important}
