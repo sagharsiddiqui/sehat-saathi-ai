@@ -584,7 +584,11 @@ with tabs[2]:
         if ext:
             st.info(ext.get("note", ""))
             st.write(f"**Extraction source:** `{ext.get('source')}` · **Name on prescription:** {ext.get('patient_name') or '—'}")
-            mismatch = ext.get("patient_name") and ext["patient_name"].strip().lower() != patient["name"].strip().lower()
+            def _norm_name(n):
+                import re as _re
+                return " ".join(_re.sub(r"[^a-z0-9 ]"," ",str(n or "").lower()).split())
+            _rx_name=_norm_name(ext.get("patient_name")); _pt_name=_norm_name(patient["name"])
+            mismatch = bool(_rx_name) and _rx_name != _pt_name and _rx_name not in _pt_name and _pt_name not in _rx_name
             override = False
             if mismatch:
                 st.warning(f"⚠️ Name mismatch: prescription says “{ext['patient_name']}”, selected patient is “{patient['name']}”.")
