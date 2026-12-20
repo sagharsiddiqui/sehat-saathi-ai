@@ -621,6 +621,15 @@ with tabs[2]:
                 e["follow_up_after_days"] = st.number_input(tr("ڈاکٹر سے دوبارہ ملاقات کتنے دن بعد  |  Follow-up after days, 0 = none"), min_value=0, value=0, key=f"med_followup_{i}") or None
                 e["reminder_times"] = st.text_input("Reminder Times (HH:MM, comma separated)",
                                                     value=med.get("reminder_times", "08:00"), key=f"med_times_{i}")
+                _codes={"OD":"دن میں ایک بار · Once daily","BD":"دن میں دو بار · Twice daily","BID":"دن میں دو بار · Twice daily",
+                        "TD":"دن میں تین بار · Three times daily","TID":"دن میں تین بار · Three times daily",
+                        "QD":"دن میں چار بار · Four times daily","QID":"دن میں چار بار · Four times daily",
+                        "AC":"کھانے سے پہلے · Before meals","DC":"کھانے کے بعد · After meals","PC":"کھانے کے بعد · After meals",
+                        "HS":"سونے سے پہلے · At bedtime","SOS":"جب ضرورت ہو · When needed"}
+                _f=str(e["frequency"] or "").strip().upper(); _t=str(e["timing"] or "").strip().upper()
+                _mean=[_codes[c] for c in (_f,_t) if c in _codes]
+                if _mean:
+                    st.caption("💡 " + " | ".join(_mean))
                 st.caption(urdu_instruction(e))
                 edited.append(e)
             verified = st.checkbox("Caregiver verification: I checked every medicine, dose and time above", key="rx_verified")
