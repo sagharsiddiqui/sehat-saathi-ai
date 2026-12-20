@@ -208,13 +208,7 @@ with st.sidebar:
                          key="ui_lang_choice", label_visibility="collapsed", horizontal=True)
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
     st.caption(tr("موڈ منتخب کریں  |  Choose Mode"))
-    if "app_mode" not in st.session_state:
-        st.session_state["app_mode"]=MODE_CAREGIVER
-    if st.button(("● " if st.session_state["app_mode"]==MODE_CAREGIVER else "○ ")+tr(MODE_CAREGIVER), key="mode_caregiver_btn", use_container_width=True):
-        st.session_state["app_mode"]=MODE_CAREGIVER; st.rerun()
-    if st.button(("● " if st.session_state["app_mode"]==MODE_PATIENT else "○ ")+tr(MODE_PATIENT), key="mode_patient_btn", use_container_width=True):
-        st.session_state["app_mode"]=MODE_PATIENT; st.rerun()
-    app_mode=st.session_state["app_mode"]
+    app_mode=st.radio(tr("موڈ منتخب کریں  |  Choose Mode"), [MODE_CAREGIVER, MODE_PATIENT], key="app_mode_radio", label_visibility="collapsed")
 
 # ---------- Sidebar: agent activity + demo (caregiver only) ----------
 with st.sidebar:
