@@ -501,7 +501,7 @@ with tabs[0]:
     if upcoming:
         d = upcoming[0]
         st.subheader(tr("⏰ اگلی خوراک  |  Next / Due Dose"))
-        st.markdown(f"### {esc(d['patient_name'])} — {esc(d['medicine_name'])} {esc(d['strength'])}")
+        st.markdown(f'<div style="background:linear-gradient(135deg,#ffffff,#e8f5e9);border:2px solid #2e7d32;border-radius:16px;padding:1rem 1.2rem;margin:0.8rem 0 0.4rem;box-shadow:0 4px 14px rgba(46,125,50,.18)"><b style="font-size:1.35rem;color:#14532d">💊 {esc(d["patient_name"])} — {esc(d["medicine_name"])} {esc(d["strength"])}</b></div>', unsafe_allow_html=True)
         st.write(f"{tr(timing_label(d['reminder_time'], d['instructions']))} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**")
     elif doses:
@@ -769,7 +769,7 @@ with tabs[4]:
     if not doses:
         st.write("No doses today. Load Demo Mode.")
     for d in doses:
-        st.markdown(f"### {esc(d['patient_name'])} — {esc(d['medicine_name'])} {esc(d['strength'])}")
+        st.markdown(f'<div style="background:linear-gradient(135deg,#ffffff,#e8f5e9);border:2px solid #2e7d32;border-radius:16px;padding:1rem 1.2rem;margin:0.8rem 0 0.4rem;box-shadow:0 4px 14px rgba(46,125,50,.18)"><b style="font-size:1.35rem;color:#14532d">💊 {esc(d["patient_name"])} — {esc(d["medicine_name"])} {esc(d["strength"])}</b></div>', unsafe_allow_html=True)
         st.write(f"{tr(timing_label(d['reminder_time'], d['instructions']))} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**"
                  + (f" · Snoozed until {format_pkt(d['snoozed_until'])}" if d["snoozed_until"] else "")
