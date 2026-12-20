@@ -312,8 +312,7 @@ def render_patient_mode():
     patient = db.get_patient(con, pid)
     urdu(f"السلام علیکم، {patient['name']}!", big=True)
     urdu("یہ آپ کی آج کی دوائیں ہیں۔  |  These are your medicines for today.")
-    st.caption("Assalam-o-Alaikum! These are your medicines for today.")
-    render_emergency_button(patient)
+        render_emergency_button(patient)
     doses = [d for d in db.list_doses(con) if d["patient_id"] == pid]
     if not doses:
         urdu("آج کوئی دوا نہیں ہے۔ آرام کریں۔", big=True)
@@ -355,7 +354,7 @@ def render_patient_mode():
             continue
         if not dose_is_due(d):
             urdu("⏳ ابھی وقت نہیں ہوا۔  |  Not due yet.")
-            st.caption("Not due yet — buttons open at dose time.")
+            st.caption(tr("بٹن وقت پر کھلیں گے۔  |  Not due yet — buttons open at dose time."))
             # voice listen still allowed below via listen-only button
             if st.button(tr("🔊 آواز سنیں  |  Listen"), key=f"patient_listen_{d['id']}", use_container_width=True):
                 text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "",
@@ -765,7 +764,7 @@ with tabs[4]:
         future = not dose_is_due(d)
         if future and not resolved:
             urdu("⏳ ابھی وقت نہیں ہوا۔")
-            st.caption("Not due yet — Taken/Skipped/Snooze open at dose time.")
+            st.caption(tr("بٹن وقت پر کھلیں گے۔  |  Not due yet — buttons open at dose time."))
         if resolved:
             st.caption("✅ یہ خوراک مکمل ہو چکی ہے۔\n\nResolved — status cannot be flipped here.")
         reason_sel = st.selectbox(tr("نہ لینے کی وجہ  |  Reason if skipped"),
