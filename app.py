@@ -244,7 +244,7 @@ if st.session_state.get("ack_done") is not None:
     st.success("✅ شکریہ! آپ کی تصدیق موصول ہو گئی ہے۔ خاندان کو مزید الرٹ نہیں بھیجا جائے گا۔\n\n"
                "Thank you! Your acknowledgement was received. No further family alerts will be sent for this dose.")
 st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔\n\n"
-           "Demo version — use demo/fake data only, do not enter real patient data.")
+           "Live version — add a patient and upload a prescription to start.")
 st.info("حفاظت: اے آئی نسخہ پڑھتی ہے لیکن دوا یا خوراک کا فیصلہ نہیں کرتی۔ نگہداشت کرنے والا ہر دوا کی تصدیق کرے۔\n\n"
         "Safety: AI extracts prescription text but does not prescribe or choose doses. A caregiver must verify every medicine before reminders start.")
 groq_key = secret("GROQ_API_KEY")
@@ -445,7 +445,7 @@ if app_mode == MODE_PATIENT:
 def simulate_missed():
     pending = [d for d in db.list_doses(con) if d["status"] in ("Unconfirmed", "Snoozed")]
     if not pending:
-        st.warning("کوئی باقی خوراک نہیں ہے۔ پہلے ڈیمو شروع کریں۔\n\nNo pending dose to simulate. Load Demo Mode first.")
+        st.warning("کوئی باقی خوراک نہیں ہے۔ پہلے ڈیمو شروع کریں۔\n\nNo pending dose to simulate. Add a patient and save medicines first.")
         return
     due = [d for d in pending if dose_is_due(d)]
     simulated_future = False
@@ -508,7 +508,7 @@ with tabs[0]:
     elif m["patients"]:
         st.write("آج کوئی خوراک نہیں ہے۔\n\nNo doses today.")
     else:
-        st.write("No unconfirmed doses right now. Load Demo Mode to see the full flow.")
+        st.write("No unconfirmed doses right now.")
     col_a, col_b = st.columns(2)
     if col_a.button(tr("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose"), key="simulate_dashboard"):
         simulate_missed()
@@ -747,7 +747,7 @@ with tabs[3]:
             else:
                 st.warning("Tick the confirmation box first.")
     else:
-        st.write("No active schedules. Load Demo Mode or save verified medicines.")
+        st.write("No active schedules. Save verified medicines first.")
 
     inactive = [x for x in db.list_schedules(con, active_only=False) if not x["active"]]
     if inactive:
@@ -766,7 +766,7 @@ with tabs[4]:
         simulate_missed()
     doses = db.list_doses(con)
     if not doses:
-        st.write("No doses today. Load Demo Mode.")
+        st.write("No doses today.")
     for d in doses:
         st.markdown(f'<div style="background:linear-gradient(135deg,#ffffff,#e8f5e9);border:2px solid #2e7d32;border-radius:16px;padding:1rem 1.2rem;margin:0.8rem 0 0.4rem;box-shadow:0 4px 14px rgba(46,125,50,.18)"><b style="font-size:1.35rem;color:#14532d">💊 {esc(d["patient_name"])} — {esc(d["medicine_name"])} {esc(d["strength"])}</b></div>', unsafe_allow_html=True)
         st.write(f"{tr(timing_label(d['reminder_time'], d['instructions']))} · {d['dosage'] or ''} · "
