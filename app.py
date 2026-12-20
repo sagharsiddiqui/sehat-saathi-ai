@@ -254,7 +254,7 @@ def _patient_status_urdu(status):
 
 def render_emergency_button(patient):
     st.markdown('<div class="emergency-box"><div class="patient-line">'
-                + tr('اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔\n\nIf you feel unwell or need help, press this button.')+'</div></div>',
+                + trm('اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔\n\nIf you feel unwell or need help, press this button.')+'</div></div>',
                 unsafe_allow_html=True)
     if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}",
                  type="primary", use_container_width=True):
