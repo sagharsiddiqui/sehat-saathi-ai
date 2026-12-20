@@ -235,7 +235,8 @@ with st.sidebar:
                    "Honest limitation: reminders/alerts need this app or the alert worker running. Streamlit-only deployment cannot alert while it sleeps.")
 
 _lang=st.session_state.get("ui_lang","both")
-st.title("💊 صحت ساتھی" if _lang=="urdu" else "💊 Sehat Saathi AI" if _lang=="english" else "💊 Sehat Saathi AI — صحت ساتھی")
+_brand="💊 صحت ساتھی" if _lang=="urdu" else "💊 Sehat Saathi AI" if _lang=="english" else "💊 Sehat Saathi AI — صحت ساتھی"
+st.markdown(f'<div style="background:linear-gradient(135deg,#14532d,#2e7d32,#66bb6a);color:white;border-radius:20px;padding:1.4rem 1.6rem;margin:0.6rem 0 1rem;box-shadow:0 8px 24px rgba(20,83,45,.35)"><div style="font-size:2.6rem;font-weight:900;line-height:1.6">{_brand}</div></div>', unsafe_allow_html=True)
 if _lang!="english":
     st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
 if _lang!="urdu":
