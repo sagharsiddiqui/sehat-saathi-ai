@@ -6,11 +6,11 @@ from services.notification_service import send_email, alert_message, whatsapp_li
 LEVELS={1:"Patient reminder repeated",2:"Family Alert",3:"Second contact escalation"}
 LEVEL3_AFTER_MINUTES=30
 
-def _family_alert(con,dose,level,recipient_name,recipient_email,recipient_phone,email_config=None):
+def _family_alert(con,dose,level,recipient_name,recipient_email,recipient_phone,email_config=None,now=None):
     """Record/send one alert level. Idempotent: an existing alert row for the
     same dose+level+channel is never re-sent (no duplicate emails)."""
     msg=alert_message(dose); results=[]
-    row,created=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_name or "Family","in_app","Recorded in family dashboard")
+    row,created=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_name or "Family","in_app","Recorded in family dashboard",sent_at=now.isoformat(timespec="seconds") if now else None)
     results.append((row,created,"In-app family alert recorded."))
     if recipient_email:
         existing=db.get_alert(con,dose["id"],level,"email")
@@ -18,11 +18,11 @@ def _family_alert(con,dose,level,recipient_name,recipient_email,recipient_phone,
             results.append((existing,False,"Email alert already recorded earlier — not re-sent."))
         else:
             ok,note=send_email(recipient_email,"Sehat Saathi — Dose Miss Alert",msg,email_config)
-            row2,created2=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_email,"email",note)
+            row2,created2=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_email,"email",note,sent_at=now.isoformat(timespec="seconds") if now else None)
             results.append((row2,created2,note))
     link=whatsapp_link(recipient_phone,msg)
     if link:
-        row3,created3=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_phone,"whatsapp_click_to_send","WhatsApp click-to-send link ready (not auto-sent)")
+        row3,created3=db.record_alert(con,dose["id"],level,LEVELS[level],recipient_phone,"whatsapp_click_to_send","WhatsApp click-to-send link ready (not auto-sent)",sent_at=now.isoformat(timespec="seconds") if now else None)
         results.append((row3,created3,link))
     return results
 
@@ -49,16 +49,16 @@ def escalate_dose(con,dose_id,email_config=None,simulate=False,now=None,
     """
     dose=db.get_dose(con,dose_id)
     if not dose: raise ValueError("Dose not found.")
-    if dose["status"]=="Taken": return []
-    now=now or datetime.now()
+    if dose["status"] in ("Taken","Skipped") or not dose["schedule_active"]: return []
+    now=now or db.now_pkt()
     steps=[]
-    row,created=db.record_alert(con,dose_id,1,LEVELS[1],dose["patient_name"],"in_app","Patient reminder repeated")
+    row,created=db.record_alert(con,dose_id,1,LEVELS[1],dose["patient_name"],"in_app","Patient reminder repeated",sent_at=now.isoformat(timespec="seconds"))
     steps.append({"level":1,"label":LEVELS[1],"created":created,"note":"Patient ko dobara Urdu reminder bheja gaya (in-app)."})
-    for row,created,note in _family_alert(con,dose,2,dose["family_name"],dose["family_email"],dose["family_phone"],email_config):
+    for row,created,note in _family_alert(con,dose,2,dose["family_name"],dose["family_email"],dose["family_phone"],email_config,now=now):
         steps.append({"level":2,"label":LEVELS[2],"created":created,"note":note,"alert_id":row["id"] if row else None})
     has_second=bool(dose["family2_email"] or dose["family2_phone"] or dose["family2_name"])
     if has_second and (simulate or _level3_due(con,dose_id,now,level3_after_minutes)):
-        for row,created,note in _family_alert(con,dose,3,dose["family2_name"],dose["family2_email"],dose["family2_phone"],email_config):
+        for row,created,note in _family_alert(con,dose,3,dose["family2_name"],dose["family2_email"],dose["family2_phone"],email_config,now=now):
             note_out=note
             if simulate:
                 note_out=(note+" [Simulation: asal system mein ye dusra alert tab jata hai jab pehla "

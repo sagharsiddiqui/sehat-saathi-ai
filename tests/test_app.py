@@ -17,6 +17,11 @@ def test_app_open_demo_simulate_taken(tmp_path, monkeypatch):
     assert "اصل مریض کا ڈیٹا نہ ڈالیں" in banner
     [b for b in at.button if b.key=="demo_mode_btn"][0].click().run()
     assert not at.exception, at.exception
+    # Make demo doses due regardless of test clock (future doses are locked).
+    from database import db as _db
+    _con=_db.init_db(str(tmp_path/"app.db"))
+    _con.execute("UPDATE schedules SET reminder_time='00:01'"); _con.execute("UPDATE doses SET scheduled_at=date('now')||'T00:01:00'"); _con.commit(); _con.close()
+    at.run()
     # simulate missed dose creates family alert
     [b for b in at.button if b.key=="simulate_dashboard"][0].click().run()
     assert not at.exception, at.exception

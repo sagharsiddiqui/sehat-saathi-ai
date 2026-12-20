@@ -11,9 +11,9 @@ def check_due_and_escalate(con,now=None,email_config=None):
       unacknowledged past its timeout (see family_alert_agent).
     Only doses where a NEW alert step was created are reported as acted on.
     """
-    now=now or datetime.now(); acted=[]
+    now=now or db.now_pkt(); acted=[]
     db.ensure_today_doses(con)
-    for dose in db.list_doses(con,now.date()):
+    for dose in db.list_escalation_candidates(con):
         if dose["status"] in ("Unconfirmed","Snoozed"):
             try: scheduled=datetime.fromisoformat(dose["scheduled_at"])
             except Exception: continue

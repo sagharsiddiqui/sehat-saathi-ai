@@ -76,7 +76,7 @@ def test_weekly_adherence_math(con):
     today = weekly[-1]
     assert today["date"] == date.today().isoformat()
     assert today["taken"] == 1 and today["total"] == 2 and today["percent"] == 50.0
-    assert all(w["total"] == 0 and w["percent"] == 0.0 for w in weekly[:-1])
+    assert all(w["total"] == 0 and w["percent"] is None for w in weekly[:-1])
 
 
 def test_follow_up_due_logic(con):
@@ -102,9 +102,9 @@ def test_emergency_alert_creation(con):
     emergencies = [a for a in db.list_alerts(con) if a["level"] == 10]
     assert len(emergencies) == 1
     assert "Emergency" in emergencies[0]["alert_type"]
-    # Second press creates a second log entry (real emergency, not deduped).
+    # Spam press within a minute is deduped to one emergency alert.
     db.create_emergency_alert(con, pid)
-    assert len([a for a in db.list_alerts(con) if a["level"] == 10]) == 2
+    assert len([a for a in db.list_alerts(con) if a["level"] == 10]) == 1
 
 
 def test_app_smoke_new_features(tmp_path, monkeypatch):

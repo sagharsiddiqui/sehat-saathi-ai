@@ -1,5 +1,11 @@
 import os, re, sqlite3
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+PKT=ZoneInfo('Asia/Karachi')
+def now_pkt():
+    return datetime.now(PKT).replace(tzinfo=None)
+def today_pkt():
+    return now_pkt().date()
 from pathlib import Path
 
 def validate_reminder_time(t):
@@ -12,13 +18,30 @@ def validate_reminder_time(t):
             f"(Invalid reminder time '{s}': use HH:MM between 00:00 and 23:59, e.g. 08:00.)")
     return s
 
+def normalize_strength(v):
+    return re.sub(r"\s+","",str(v or "").strip().lower())
+def normalize_phone(v):
+    d="".join(ch for ch in str(v or "") if ch.isdigit())
+    if d.startswith("0092"): d=d[2:]
+    if d.startswith("92") and len(d)>=12: d="0"+d[2:]
+    return d
+def normalize_email(v): return str(v or "").strip().lower()
+def _positive_number(v,label,integer=False):
+    if v is None or v=="": return None
+    if isinstance(v,bool): raise ValueError(f"{label} must be a positive number.")
+    try: n=float(v)
+    except (TypeError,ValueError): raise ValueError(f"{label} must be a positive number.")
+    if n<=0 or n>100000: raise ValueError(f"{label} must be between 1 and 100000.")
+    return int(n) if integer else (int(n) if n.is_integer() else n)
 def find_duplicate_medicine(con, patient_id, name, strength=""):
     """Existing active medicine for same patient with same name+strength, or None."""
-    return con.execute(
+    rows=con.execute(
         """SELECT m.* FROM medicines m JOIN schedules s ON s.medicine_id=m.id AND s.active=1
-           WHERE m.patient_id=? AND LOWER(TRIM(m.name))=LOWER(TRIM(?))
-             AND LOWER(TRIM(COALESCE(m.strength,'')))=LOWER(TRIM(COALESCE(?,'') ))
-           LIMIT 1""", (patient_id, name or "", strength or "")).fetchone()
+           WHERE m.patient_id=? AND LOWER(TRIM(m.name))=LOWER(TRIM(?))""", (patient_id, name or "")).fetchall()
+    target=normalize_strength(strength)
+    for r in rows:
+        if normalize_strength(r["strength"])==target: return r
+    return None
 
 def list_patient_medicines(con, patient_id, active_only=True):
     q = "SELECT DISTINCT m.* FROM medicines m"
@@ -74,6 +97,8 @@ MISSED_REASONS=[
  ("away","باہر تھا","Was away"),
  ("other","دیگر","Other"),
 ]
+def csv_safe_value(v):
+    return ("'"+str(v)) if isinstance(v,str) and v[:1] in ("=","+","-","@") else v
 def missed_reason_label(code):
     for c,ur,en in MISSED_REASONS:
         if c==code: return f"{ur} ({en})"
@@ -96,13 +121,21 @@ def init_db(path=None):
 def audit(con,event,detail=""):
     con.execute("INSERT INTO audit_log(event,detail) VALUES(?,?)",(event,detail)); con.commit()
 
+def _check_duplicate_contact(con,values,exclude_id=None):
+    checks=(("phone",normalize_phone),("family_email",normalize_email),("family_phone",normalize_phone),("family2_email",normalize_email),("family2_phone",normalize_phone))
+    rows=con.execute("SELECT * FROM patients").fetchall()
+    for field,norm in checks:
+        val=norm(values.get(field))
+        if not val: continue
+        for r in rows:
+            if exclude_id is not None and r["id"]==exclude_id: continue
+            if norm(r[field])==val:
+                raise ValueError(f"A patient with this {field.replace('_',' ')} is already registered.")
 def add_patient(con,name,age,gender="",conditions="",phone="",family_name="",family_email="",family_phone="",family2_name="",family2_email="",family2_phone=""):
     name=(name or "").strip()
     if not name: raise ValueError("Patient name is required.")
     if not (1 <= int(age) <= 120): raise ValueError("Age must be between 1 and 120.")
-    for field,val in (("phone",phone),("family_email",family_email)):
-        if val and con.execute(f"SELECT 1 FROM patients WHERE {field}=?",(val,)).fetchone():
-            raise ValueError(f"A patient with this {field.replace('_',' ')} is already registered.")
+    _check_duplicate_contact(con,{"phone":phone,"family_email":family_email,"family_phone":family_phone,"family2_email":family2_email,"family2_phone":family2_phone})
     cur=con.execute("""INSERT INTO patients(name,age,gender,conditions,phone,family_name,family_email,family_phone,family2_name,family2_email,family2_phone)
         VALUES(?,?,?,?,?,?,?,?,?,?,?)""",(name,int(age),gender,conditions,phone,family_name,family_email,family_phone,family2_name,family2_email,family2_phone))
     con.commit(); return cur.lastrowid
@@ -110,6 +143,8 @@ def add_patient(con,name,age,gender="",conditions="",phone="",family_name="",fam
 def update_patient(con,pid,**kw):
     allowed={"name","age","gender","conditions","phone","family_name","family_email","family_phone","family2_name","family2_email","family2_phone"}
     items=[(k,v) for k,v in kw.items() if k in allowed]
+    if not items: return
+    _check_duplicate_contact(con,dict(items),exclude_id=pid)
     if "name" in kw and not str(kw["name"]).strip(): raise ValueError("Patient name is required.")
     if "age" in kw and not (1<=int(kw["age"])<=120): raise ValueError("Age must be between 1 and 120.")
     con.execute(f"UPDATE patients SET {','.join(k+'=?' for k,_ in items)} WHERE id=?",[v for _,v in items]+[pid]); con.commit()
@@ -138,14 +173,15 @@ def add_medicine_with_schedule(con,patient_id,med,reminder_times,grace_minutes=3
             f"یہ دوا پہلے سے موجود ہے: {name} {med.get('strength','')} — نقل محفوظ نہیں کی گئی۔ "
             f"(Duplicate medicine blocked: {name} {med.get('strength','')} already exists for this patient. "
             "Deactivate the old schedule first if this is a genuine change.)")
-    now=datetime.now().isoformat(timespec="seconds")
-    qty=med.get("quantity")
-    qty_rem=med.get("quantity_remaining", qty)
+    now=now_pkt().isoformat(timespec="seconds")
+    qty=_positive_number(med.get("quantity"),"Quantity")
+    qty_rem=_positive_number(med.get("quantity_remaining", qty),"Quantity remaining")
+    duration=_positive_number(med.get("duration_days"),"Duration days",integer=True)
     follow=med.get("follow_up_date") or None
     if not follow and med.get("follow_up_after_days"):
-        follow=(date.today()+timedelta(days=int(med["follow_up_after_days"]))).isoformat()
+        follow=(today_pkt()+timedelta(days=int(_positive_number(med["follow_up_after_days"],"Follow-up days",integer=True)))).isoformat()
     cur=con.execute("""INSERT INTO medicines(patient_id,name,strength,dosage,frequency,timing,instructions,quantity,quantity_remaining,duration_days,follow_up_date,verified_by,verified_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",(patient_id,name,med.get("strength",""),med.get("dosage",""),med.get("frequency",""),med.get("timing",""),med.get("instructions",""),qty,qty_rem,med.get("duration_days") or None,follow,verified_by,now))
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",(patient_id,name,med.get("strength",""),med.get("dosage",""),med.get("frequency",""),med.get("timing",""),med.get("instructions",""),qty,qty_rem,duration,follow,verified_by,now))
     mid=cur.lastrowid; sched_ids=[]
     for t in times:
         c=con.execute("INSERT INTO schedules(medicine_id,reminder_time,grace_minutes,active) VALUES(?,?,?,1)",(mid,t,grace_minutes))
@@ -156,9 +192,15 @@ def add_medicine_with_schedule(con,patient_id,med,reminder_times,grace_minutes=3
     return mid,sched_ids
 
 def create_dose_for_today(con,schedule_id,on_date=None):
-    row=con.execute("SELECT reminder_time FROM schedules WHERE id=? AND active=1",(schedule_id,)).fetchone()
+    row=con.execute("""SELECT s.reminder_time,m.duration_days,m.created_at FROM schedules s
+      JOIN medicines m ON m.id=s.medicine_id WHERE s.id=? AND s.active=1""",(schedule_id,)).fetchone()
     if not row: return None
-    d=on_date or date.today()
+    d=on_date or today_pkt()
+    if row["duration_days"]:
+        try:
+            start=date.fromisoformat(str(row["created_at"])[:10])
+            if d>start+timedelta(days=int(row["duration_days"])-1): return None
+        except Exception: pass
     scheduled=f"{d.isoformat()}T{row['reminder_time']}:00"
     con.execute("INSERT OR IGNORE INTO doses(schedule_id,dose_date,scheduled_at) VALUES(?,?,?)",(schedule_id,d.isoformat(),scheduled))
     con.commit()
@@ -168,12 +210,12 @@ def create_dose_for_today(con,schedule_id,on_date=None):
 def ensure_today_doses(con):
     for r in con.execute("SELECT id FROM schedules WHERE active=1").fetchall(): create_dose_for_today(con,r["id"])
 
-DOSE_SELECT="""SELECT d.*,s.reminder_time,s.grace_minutes,m.id medicine_id,m.name medicine_name,m.strength,m.dosage,m.frequency,m.timing,m.instructions,m.quantity,m.quantity_remaining,m.duration_days,m.follow_up_date,
+DOSE_SELECT="""SELECT d.*,s.reminder_time,s.grace_minutes,m.id medicine_id,m.name medicine_name,m.strength,m.dosage,m.frequency,m.timing,m.instructions,s.active schedule_active,m.quantity,m.quantity_remaining,m.duration_days,m.follow_up_date,
  p.id patient_id,p.name patient_name,p.family_name,p.family_email,p.family_phone,p.family2_name,p.family2_email,p.family2_phone
  FROM doses d JOIN schedules s ON s.id=d.schedule_id JOIN medicines m ON m.id=s.medicine_id JOIN patients p ON p.id=m.patient_id"""
 def list_doses(con,on_date=None):
-    ensure_today_doses(con); d=(on_date or date.today()).isoformat()
-    return con.execute(DOSE_SELECT+" WHERE d.dose_date=? ORDER BY d.scheduled_at",(d,)).fetchall()
+    ensure_today_doses(con); d=(on_date or today_pkt()).isoformat()
+    return con.execute(DOSE_SELECT+" WHERE d.dose_date=? AND s.active=1 ORDER BY d.scheduled_at",(d,)).fetchall()
 def get_dose(con,dose_id): return con.execute(DOSE_SELECT+" WHERE d.id=?",(dose_id,)).fetchone()
 
 def set_dose_status(con,dose_id,status,method="manual",reason=None):
@@ -187,10 +229,14 @@ def set_dose_status(con,dose_id,status,method="manual",reason=None):
         con.execute("UPDATE medicines SET quantity_remaining=quantity_remaining+1 WHERE id=? AND quantity_remaining IS NOT NULL",(row["medicine_id"],))
     keep_reason=reason if status in ("Skipped","Missed / Alerted") else None
     con.execute("UPDATE doses SET status=?,confirmed_at=?,input_method=?,missed_reason=? WHERE id=?",
-        (status,datetime.now().isoformat(timespec="seconds"),method,keep_reason,dose_id)); con.commit()
+        (status,now_pkt().isoformat(timespec="seconds"),method,keep_reason,dose_id)); con.commit()
 
 def snooze_dose(con,dose_id,minutes=10):
-    until=(datetime.now()+timedelta(minutes=minutes)).isoformat(timespec="seconds")
+    row=con.execute("SELECT status FROM doses WHERE id=?",(dose_id,)).fetchone()
+    if not row: raise ValueError("Dose not found.")
+    if row["status"] in ("Taken","Skipped"): raise ValueError("Resolved dose cannot be snoozed.")
+    minutes=_positive_number(minutes,"Snooze minutes",integer=True)
+    until=(now_pkt()+timedelta(minutes=minutes)).isoformat(timespec="seconds")
     con.execute("UPDATE doses SET snoozed_until=?,status='Snoozed' WHERE id=?",(until,dose_id)); con.commit(); return until
 
 def list_schedules(con,active_only=True):
@@ -201,13 +247,15 @@ def list_schedules(con,active_only=True):
 
 def deactivate_schedule(con,sid):
     con.execute("UPDATE schedules SET active=0 WHERE id=?",(sid,)); con.commit()
+def reactivate_schedule(con,sid):
+    con.execute("UPDATE schedules SET active=1 WHERE id=?",(sid,)); con.commit(); create_dose_for_today(con,sid)
 
 def get_alert(con,dose_id,level,channel):
     return con.execute("SELECT * FROM alerts WHERE dose_id=? AND level=? AND channel=?",
         (dose_id,level,channel)).fetchone()
 
 def record_alert(con,dose_id,level,alert_type,recipient,channel,status,sent_at=None):
-    sent_at=sent_at or datetime.now().isoformat(timespec="seconds")
+    sent_at=sent_at or now_pkt().isoformat(timespec="seconds")
     cur=con.execute("INSERT OR IGNORE INTO alerts(dose_id,level,alert_type,recipient,channel,status,sent_at) VALUES(?,?,?,?,?,?,?)",
         (dose_id,level,alert_type,recipient,channel,status,sent_at)); con.commit()
     created=cur.rowcount>0
@@ -223,14 +271,28 @@ def list_alerts(con,limit=50):
 
 def acknowledge_alert(con,alert_id,by="Family"):
     con.execute("UPDATE alerts SET status='Acknowledged',acknowledged_by=?,acknowledged_at=? WHERE id=?",
-        (by,datetime.now().isoformat(timespec="seconds"),alert_id)); con.commit()
+        (by,now_pkt().isoformat(timespec="seconds"),alert_id)); con.commit()
 
-def adherence(con):
-    rows=con.execute("SELECT status,COUNT(*) c FROM doses GROUP BY status").fetchall()
+def adherence(con,now=None,due_only=False):
+    now=now or now_pkt()
+    if due_only:
+        rows=con.execute("""SELECT d.status,COUNT(*) c FROM doses d JOIN schedules s ON s.id=d.schedule_id
+          WHERE s.active=1 AND d.scheduled_at<=? GROUP BY d.status""",(now.isoformat(timespec="seconds"),)).fetchall()
+    else:
+        rows=con.execute("SELECT status,COUNT(*) c FROM doses GROUP BY status").fetchall()
     counts={r["status"]:r["c"] for r in rows}
     taken=counts.get("Taken",0); total=sum(counts.values())
     pct=round(100*taken/total,1) if total else 0.0
     return {"taken":taken,"total":total,"percent":pct,"counts":counts}
+def adherence_streak(con,now=None):
+    now=now or now_pkt(); streak=0
+    rows=con.execute("""SELECT d.status FROM doses d JOIN schedules s ON s.id=d.schedule_id
+      WHERE s.active=1 AND d.scheduled_at<=? ORDER BY d.scheduled_at DESC,d.id DESC""",
+      (now.isoformat(timespec="seconds"),)).fetchall()
+    for r in rows:
+        if r["status"]=="Taken": streak+=1
+        elif r["status"] in ("Skipped","Missed / Alerted"): break
+    return streak
 
 def per_medicine_adherence(con):
     return con.execute("""SELECT p.name patient_name,m.name medicine_name,m.strength,
@@ -239,12 +301,12 @@ def per_medicine_adherence(con):
       GROUP BY m.id ORDER BY p.name,m.name""").fetchall()
 
 def metrics(con):
-    ensure_today_doses(con); today=date.today().isoformat()
+    ensure_today_doses(con); today=today_pkt().isoformat()
     q=lambda sql,*a: con.execute(sql,a).fetchone()[0]
     return {"patients":q("SELECT COUNT(*) FROM patients"),
       "medicines":q("SELECT COUNT(DISTINCT m.id) FROM medicines m JOIN schedules s ON s.medicine_id=m.id WHERE s.active=1"),
-      "today_doses":q("SELECT COUNT(*) FROM doses WHERE dose_date=?",today),
-      "taken_today":q("SELECT COUNT(*) FROM doses WHERE dose_date=? AND status='Taken'",today)}
+      "today_doses":q("SELECT COUNT(*) FROM doses d JOIN schedules s ON s.id=d.schedule_id WHERE d.dose_date=? AND s.active=1",today),
+      "taken_today":q("SELECT COUNT(*) FROM doses d JOIN schedules s ON s.id=d.schedule_id WHERE d.dose_date=? AND d.status='Taken' AND s.active=1",today)}
 
 def low_stock_medicines(con,days_threshold=3):
     """Active medicines with <= days_threshold days of stock left."""
@@ -255,9 +317,11 @@ def low_stock_medicines(con,days_threshold=3):
       WHERE m.quantity_remaining IS NOT NULL GROUP BY m.id""").fetchall()
     out=[]
     for r in rows:
-        per_day=max(r["per_day"],1); days=r["quantity_remaining"]/per_day
+        try: qty=float(r["quantity_remaining"])
+        except (TypeError,ValueError): continue
+        per_day=max(r["per_day"],1); days=qty/per_day
         if days<=days_threshold:
-            out.append({**dict(r),"per_day":per_day,"days_left":round(days,1)})
+            out.append({**dict(r),"quantity_remaining":qty,"per_day":per_day,"days_left":round(days,1)})
     return out
 
 def refill_message(item):
@@ -281,14 +345,14 @@ def record_refill_alerts(con,on_date=None):
     return created
 
 def weekly_adherence(con,end_date=None):
-    end=end_date or date.today(); out=[]
+    end=end_date or today_pkt(); out=[]
     for i in range(6,-1,-1):
         d=end-timedelta(days=i)
         row=con.execute("""SELECT SUM(CASE WHEN status='Taken' THEN 1 ELSE 0 END) taken,COUNT(*) total
           FROM doses WHERE dose_date=?""",(d.isoformat(),)).fetchone()
         taken=row["taken"] or 0; total=row["total"] or 0
         out.append({"date":d.isoformat(),"day":d.strftime("%a"),"taken":taken,"total":total,
-                    "percent":round(100*taken/total,1) if total else 0.0})
+                    "percent":round(100*taken/total,1) if total else None})
     return out
 
 def dose_history(con,limit=100):
@@ -296,7 +360,7 @@ def dose_history(con,limit=100):
 
 def follow_up_reminders(con,within_days=3,today=None):
     """Course ending or doctor follow-up due within N days (incl. overdue)."""
-    today=today or date.today(); out=[]
+    today=today or today_pkt(); out=[]
     rows=con.execute("""SELECT p.name patient_name,m.id medicine_id,m.name medicine_name,m.strength,
       m.duration_days,m.follow_up_date,m.created_at FROM medicines m
       JOIN patients p ON p.id=m.patient_id
@@ -325,18 +389,28 @@ def create_emergency_alert(con,patient_id):
     dose=con.execute(DOSE_SELECT+""" WHERE p.id=? ORDER BY
       CASE WHEN d.dose_date=? THEN 0 ELSE 1 END,
       CASE WHEN d.status IN ('Unconfirmed','Snoozed','Missed / Alerted') THEN 0 ELSE 1 END,
-      d.scheduled_at LIMIT 1""",(patient_id,date.today().isoformat())).fetchone()
+      d.scheduled_at LIMIT 1""",(patient_id,today_pkt().isoformat())).fetchone()
     msg=(f"🚨 مدد چاہیے: {patient['name']} نے مدد کا بٹن دبایا ہے۔ براہ کرم فوراً رابطہ کریں۔\n"
          f"Emergency: {patient['name']} pressed the help button. Please contact them now.")
+    recent=con.execute("""SELECT a.* FROM alerts a JOIN doses d ON d.id=a.dose_id
+      JOIN schedules s ON s.id=d.schedule_id JOIN medicines m ON m.id=s.medicine_id
+      WHERE m.patient_id=? AND a.level=10 AND a.sent_at>=? ORDER BY a.id DESC LIMIT 1""",
+      (patient_id,(now_pkt()-timedelta(minutes=1)).isoformat(timespec="seconds"))).fetchone()
+    if recent:
+        return recent,dose,msg
     if not dose:
         audit(con,"emergency_no_dose",msg); return None,None,msg
-    stamp=datetime.now().strftime("%Y%m%d%H%M%S%f")
+    stamp=now_pkt().strftime("%Y%m%d%H%M%S%f")
     row,created=record_alert(con,dose["id"],10,"Emergency — مدد چاہیے",
         patient["family_name"] or patient["family_phone"] or "Family",
         f"emergency_{stamp}",msg)
     audit(con,"emergency_alert",msg)
     return row,dose,msg
 
+def list_escalation_candidates(con):
+    ensure_today_doses(con)
+    return con.execute(DOSE_SELECT+""" WHERE s.active=1 AND d.status IN
+      ('Unconfirmed','Snoozed','Missed / Alerted') ORDER BY d.scheduled_at""").fetchall()
 def load_demo_data(con):
     existing=con.execute("SELECT id FROM patients WHERE name='Demo Patient'").fetchone()
     if existing: pid=existing["id"]
@@ -348,5 +422,16 @@ def load_demo_data(con):
     con.execute("""UPDATE medicines SET quantity_remaining=2 WHERE patient_id=? AND name='Cetirizine'
       AND (quantity_remaining IS NULL OR quantity_remaining>2)""",(pid,))
     con.execute("""UPDATE medicines SET follow_up_date=? WHERE patient_id=? AND name='Paracetamol'""",
-        ((date.today()+timedelta(days=2)).isoformat(),pid))
-    con.commit(); ensure_today_doses(con); record_refill_alerts(con); return pid
+        ((today_pkt()+timedelta(days=2)).isoformat(),pid))
+    con.commit(); ensure_today_doses(con)
+    # Presenter rerun: reset ONLY demo patient's today doses/alerts/stock.
+    con.execute("""DELETE FROM alerts WHERE dose_id IN (SELECT d.id FROM doses d
+      JOIN schedules s ON s.id=d.schedule_id JOIN medicines m ON m.id=s.medicine_id
+      WHERE m.patient_id=? AND d.dose_date=?)""",(pid,today_pkt().isoformat()))
+    con.execute("""UPDATE doses SET status='Unconfirmed',confirmed_at=NULL,input_method=NULL,
+      snoozed_until=NULL,escalation_level=0,missed_reason=NULL WHERE dose_date=? AND schedule_id IN
+      (SELECT s.id FROM schedules s JOIN medicines m ON m.id=s.medicine_id WHERE m.patient_id=?)""",
+      (today_pkt().isoformat(),pid))
+    con.execute("UPDATE medicines SET quantity_remaining=20 WHERE patient_id=? AND name='Paracetamol'",(pid,))
+    con.execute("UPDATE medicines SET quantity_remaining=2 WHERE patient_id=? AND name='Cetirizine'",(pid,))
+    con.commit(); record_refill_alerts(con); return pid

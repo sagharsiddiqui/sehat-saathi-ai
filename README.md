@@ -29,9 +29,9 @@ Pak Angels Generative & Agentic AI Training — Cohort 12 Mid-Term Hackathon
 - 💊 **Refill warning (دوا ختم ہونے والی ہے):** goliyan track hoti hain (Mark Taken par kam hoti hain); 3 din ya kam stock bache to Dashboard + Family Alerts par Urdu+English warning aur alert log entry (roz ek hi, duplicate nahi). Demo mein Cetirizine sirf 2 goliyan ke saath ye warning khud dikhti hai
 - 🩺 **Doctor follow-up reminder:** course duration ya follow-up date save ho to 3 din ke andar Dashboard/Family Alerts par yaad dehani (demo: Paracetamol follow-up 2 din baad)
 - 📝 **Missed-dose reason:** dose na lene ki wajah (بھول گیا / دوا ختم تھی / طبیعت خراب / باہر تھا / دیگر) Dose Tracking aur Patient Mode se select hoti hai, Reports table + CSV mein dikhti hai
-- 🚨 **Emergency button (مدد چاہیے):** Patient Mode mein bara laal button — dabane par family alert log entry + WhatsApp click-to-send link, patient ko tasdeeq «گھر والوں کو خبر کر دی گئی ہے» (WhatsApp auto-send nahi hota, imaandari se likha hai)
+- 🚨 **Emergency button (مدد چاہیے):** Patient Mode mein bara laal button — dabane par family alert log entry + WhatsApp click-to-send link, patient ko imaandar tasdeeq (WhatsApp auto-send nahi hota; number na ho to app saaf kehti hai ke family ko khabar nahi gayi). Button spam par ek minute mein sirf ek emergency alert banta hai
 - 📈 Reports: sahi adherence math, **hafta waar (7 din) adherence chart**, per-medicine table, dose history + missed reasons, CSV downloads
-- 🎬 One-click Demo Mode: sample patient + medicines + aaj ki doses
+- 🎬 One-click Demo Mode: sample patient + medicines + aaj ki doses. **Dobara load karne se demo doses fresh pending reset ho jati hain** (presenter rerun ke liye; dusre patients untouched). Demo Patient delete se protected hai
 - 👵 **Patient Mode (مریض موڈ)** — sidebar se mode switch: buzurg patient ke liye simple single screen. Sirf aaj ki doses baray Urdu cards mein (صبح/دوپہر/رات, dawa ka naam Urdu script mein, khane se pehle/baad, اگلی دوا highlighted), baray buttons: **🔊 آواز سنیں** (female Urdu voice), **✅ دوا لے لی**, **⏰ بعد میں یاد دلاؤ**, aur agli dose par bol kar confirmation. Koi table/settings/delete nahi. Caregiver Mode (نگہداشت موڈ) default hai, us mein saare tabs hain.
 
 ## اردو پہلے (Urdu-first) + خواتین کی آواز (Female voice)
@@ -99,6 +99,12 @@ Worker manually chalana:
 ```bash
 python alert_worker.py
 ```
+
+## Presenter notes (QA fixes)
+- Future dose Taken/Skipped/Snooze nahi ho sakti — «ابھی وقت نہیں ہوا» dikhta hai; buttons dose time par khulte hain. Resolved dose ka status flip nahi hota.
+- Simulate Missed Dose: due dose ho to wahi simulate hoti hai; koi due dose na ho to agli dose **labelled simulation** ke tor par chalti hai aur us ka status wapas pending kar diya jata hai — future dose asal mein missed nahi dikhti.
+- Safety Agent sirf asal warnings ginta hai; duplicate check pass ho to ✓ pass alag dikhta hai, flag nahi.
+- Saare timestamps PKT (Asia/Karachi) mein dikhte hain.
 
 ## 90-second demo script (judges ke liye)
 

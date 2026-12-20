@@ -40,6 +40,9 @@ def test_patient_mode_cards_and_mark_taken(tmp_path, monkeypatch):
     [b for b in at.button if b.key == "demo_mode_btn"][0].click().run()
     assert not at.exception, at.exception
 
+    from database import db as _db
+    _con=_db.init_db(str(tmp_path/"app.db"))
+    _con.execute("UPDATE schedules SET reminder_time='00:01'"); _con.execute("UPDATE doses SET scheduled_at=date('now')||'T00:01:00'"); _con.commit(); _con.close()
     at.radio[0].set_value(PATIENT_MODE).run()
     assert not at.exception, at.exception
     assert len(at.tabs) == 0
@@ -74,6 +77,9 @@ def test_patient_mode_cards_and_mark_taken(tmp_path, monkeypatch):
 def test_patient_mode_snooze(tmp_path, monkeypatch):
     at = _run_app(tmp_path, monkeypatch)
     [b for b in at.button if b.key == "demo_mode_btn"][0].click().run()
+    from database import db as _db
+    _con=_db.init_db(str(tmp_path/"app.db"))
+    _con.execute("UPDATE schedules SET reminder_time='00:01'"); _con.execute("UPDATE doses SET scheduled_at=date('now')||'T00:01:00'"); _con.commit(); _con.close()
     at.radio[0].set_value(PATIENT_MODE).run()
     assert not at.exception, at.exception
     from database import db
