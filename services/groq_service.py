@@ -24,7 +24,22 @@ def _vision_call(prompt, mime, b64, api_key):
             "messages":[{"role":"user","content":[{"type":"text","text":prompt},
             {"type":"image_url","image_url":{"url":f"data:{mime};base64,{b64}"}}]}],
             "temperature":0},timeout=90)
-    r.raise_for_status(); return r.json()["choices"][0]["message"]["content"]
+    if r.status_code>=400:
+        raise RuntimeError(f"Groq HTTP {r.status_code}: {r.text[:200]}")
+    return r.json()["choices"][0]["message"]["content"]
+
+def _vision_call_retry(prompt,mime,b64,api_key):
+    import time
+    last=None
+    for attempt in range(3):
+        try:
+            return _vision_call(prompt,mime,b64,api_key)
+        except Exception as e:
+            last=e
+            if "429" in str(e) or "503" in str(e):
+                time.sleep(5*(attempt+1)); continue
+            raise
+    raise last
 
 def _parse_json(text):
     m=re.search(r"\{.*\}",text,re.S); return json.loads(m.group(0))
@@ -130,7 +145,7 @@ def extract_prescription(file_bytes, filename, api_key=None):
         return data
     except Exception as e:
         out=json.loads(json.dumps(SAMPLE_EXTRACTION)); out["source"]="sample_fallback_after_error"
-        out["note"]=f"AI extraction failed ({type(e).__name__}); sample/demo extraction shown instead. Verify manually."
+        out["note"]=f"AI extraction failed ({e}); sample/demo extraction shown instead. Verify manually."
         return out
 
 def transcribe_audio(audio_bytes, api_key=None):
