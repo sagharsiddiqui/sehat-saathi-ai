@@ -165,7 +165,7 @@ def test_app_future_and_resolved_buttons_disabled(tmp_path,monkeypatch):
 
 def test_app_xss_escaped_patient_mode(tmp_path,monkeypatch):
     c=db.init_db(str(tmp_path/"app.db")); db.add_patient(c,"<img src=x onerror=alert(1)>",65); c.close()
-    at=run_app(tmp_path,monkeypatch); at.radio[0].set_value("👵 مریض موڈ  |  Patient Mode").run()
+    at=run_app(tmp_path,monkeypatch); at.radio[1].set_value("👵 مریض موڈ  |  Patient Mode").run()
     text=all_text(at); assert "&lt;" in text and "<img src=x" not in text
 
 def test_app_safety_count_and_no_none(tmp_path,monkeypatch):
@@ -184,7 +184,7 @@ def test_app_safety_count_and_no_none(tmp_path,monkeypatch):
 def test_app_emergency_honest_no_whatsapp(tmp_path,monkeypatch):
     c=db.init_db(str(tmp_path/"app.db")); pid=db.add_patient(c,"No Phone",65)
     db.add_medicine_with_schedule(c,pid,{"name":"A"},["08:00"]); c.close()
-    at=run_app(tmp_path,monkeypatch); at.radio[0].set_value("👵 مریض موڈ  |  Patient Mode").run()
+    at=run_app(tmp_path,monkeypatch); at.radio[1].set_value("👵 مریض موڈ  |  Patient Mode").run()
     [b for b in at.button if b.key==f"emergency_{pid}"][0].click().run()
     text=all_text(at)
     assert "NOT notified automatically" in text and "گھر والوں کو خبر کر دی گئی" not in text
