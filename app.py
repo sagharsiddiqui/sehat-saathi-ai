@@ -635,7 +635,7 @@ with tabs[2]:
             edited = []
             for i, med in enumerate(meds):
                 st.markdown(f"#### Medicine {i+1} — confidence {int(float(med.get('confidence') or 0)*100)}%"
-                            + (" · براہ کرم چیک کریں · please verify" if med.get("needs_review") else ""))
+                            + (" · "+tr("براہ کرم چیک کریں  |  please verify") if med.get("needs_review") else ""))
                 e = {}
                 e["name"] = st.text_input("Medicine Name", value=med.get("name", ""), key=f"med_name_{i}")
                 e["strength"] = st.text_input("Strength", value=med.get("strength", ""), key=f"med_strength_{i}")
