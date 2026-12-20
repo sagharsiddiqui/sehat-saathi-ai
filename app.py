@@ -187,12 +187,11 @@ for _fn in ["warning","info","success","error","header","subheader","caption","w
         setattr(st, _fn, _lang_wrap(getattr(st, _fn)))
 
 with st.sidebar:
-    st.header("زبان | Language")
+    st.caption("زبان | Language")
     lang_choice=st.radio("Language", ["اردو | Urdu","English","دونوں | Both"], index=2,
                          key="ui_lang_choice", label_visibility="collapsed", horizontal=True)
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
-    st.divider()
-    st.header(tr("موڈ منتخب کریں  |  Choose Mode"))
+    st.caption(tr("موڈ منتخب کریں  |  Choose Mode"))
     if "app_mode" not in st.session_state:
         st.session_state["app_mode"]=MODE_CAREGIVER
     if st.button(("● " if st.session_state["app_mode"]==MODE_CAREGIVER else "○ ")+tr(MODE_CAREGIVER), key="mode_caregiver_btn", use_container_width=True):
@@ -200,14 +199,13 @@ with st.sidebar:
     if st.button(("● " if st.session_state["app_mode"]==MODE_PATIENT else "○ ")+tr(MODE_PATIENT), key="mode_patient_btn", use_container_width=True):
         st.session_state["app_mode"]=MODE_PATIENT; st.rerun()
     app_mode=st.session_state["app_mode"]
-    st.divider()
 
 # ---------- Sidebar: agent activity + demo (caregiver only) ----------
 with st.sidebar:
     if app_mode == MODE_PATIENT:
         st.caption(tr("نگہداشت کے لیے اوپر سے نگہداشت موڈ منتخب کریں۔  |  Switch to Caregiver Mode above for settings."))
     else:
-        st.header(tr("🤖 ایجنٹ سرگرمی  |  Live Agent Activity"))
+        st.caption(tr("🤖 ایجنٹ سرگرمی  |  Live Agent Activity"))
         activity = st.session_state.get("agent_activity", [])
         if activity:
             for item in activity[-3:]:
