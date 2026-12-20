@@ -75,8 +75,15 @@ def whatsapp_smart_button(phone, message, label="WhatsApp par family ko bhejein"
     web_link = whatsapp_web_link(phone, message)
     if not app_link:
         return False
-    st.link_button(label, app_link, use_container_width=True)
-    st.caption(f"App na khule to [WhatsApp Web par bhejein]({web_link})")
+    st.markdown(
+        f'<a href="{html.escape(app_link, quote=True)}" target="_blank" rel="noopener" '
+        f'style="display:block;text-align:center;background:#128C4B;color:#ffffff;'
+        f'padding:14px 20px;border-radius:10px;font-size:18px;font-weight:700;'
+        f'text-decoration:none">{html.escape(label)}</a>',
+        unsafe_allow_html=True)
+    st.markdown(
+        f'App na khule to <a href="{html.escape(web_link, quote=True)}" target="_blank" '
+        f'rel="noopener">WhatsApp Web par bhejein</a>', unsafe_allow_html=True)
     return True
 def dose_is_due(d,now=None):
     now=now or db.now_pkt()
