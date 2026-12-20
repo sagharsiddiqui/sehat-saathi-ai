@@ -24,7 +24,7 @@ def test_patient_mode_empty_state(tmp_path, monkeypatch):
     assert not at.exception, at.exception
     # default is Caregiver Mode with all tabs
     assert len(at.tabs) == 7
-    at.radio[1].set_value(PATIENT_MODE).run()
+    at.button(key="mode_patient_btn").click().run()
     assert not at.exception, at.exception
     assert len(at.tabs) == 0  # simple screen, no caregiver tabs
     text = _all_text(at)
@@ -43,7 +43,7 @@ def test_patient_mode_cards_and_mark_taken(tmp_path, monkeypatch):
     from database import db as _db
     _con=_db.init_db(str(tmp_path/"app.db"))
     _con.execute("UPDATE schedules SET reminder_time='00:01'"); _con.execute("UPDATE doses SET scheduled_at=date('now')||'T00:01:00'"); _con.commit(); _con.close()
-    at.radio[1].set_value(PATIENT_MODE).run()
+    at.button(key="mode_patient_btn").click().run()
     assert not at.exception, at.exception
     assert len(at.tabs) == 0
     text = _all_text(at)
@@ -80,7 +80,7 @@ def test_patient_mode_snooze(tmp_path, monkeypatch):
     from database import db as _db
     _con=_db.init_db(str(tmp_path/"app.db"))
     _con.execute("UPDATE schedules SET reminder_time='00:01'"); _con.execute("UPDATE doses SET scheduled_at=date('now')||'T00:01:00'"); _con.commit(); _con.close()
-    at.radio[1].set_value(PATIENT_MODE).run()
+    at.button(key="mode_patient_btn").click().run()
     assert not at.exception, at.exception
     from database import db
     con = db.init_db(str(tmp_path / "app.db"))

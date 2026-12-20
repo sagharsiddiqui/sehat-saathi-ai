@@ -126,10 +126,7 @@ def test_app_smoke_new_features(tmp_path, monkeypatch):
     infos = " ".join(str(getattr(e, "value", "")) for e in at.info)
     assert "دوا ختم ہونے والی ہے" in (texts + warnings + infos)
     # Patient Mode: emergency button present.
-    for r in at.radio:
-        if r.key == "app_mode":
-            r.set_value("👵 مریض موڈ  |  Patient Mode").run()
-            break
+    at.button(key="mode_patient_btn").click().run()
     assert not at.exception
     assert any(b.key and str(b.key).startswith("emergency_") for b in at.button)
     # Press emergency -> confirmation + alert log.
