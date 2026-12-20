@@ -856,7 +856,9 @@ with tabs[5]:
         } for a in alerts]), width='stretch')
         unack = [a for a in alerts if a["level"] >= 2 and a["channel"] not in ("email", "whatsapp_click_to_send") and not a["acknowledged_at"]]
         for a in unack:
-            if st.button(f"✅ {a['patient_name']} — {a['medicine_name']} · {format_pkt(a['sent_at'])} · تصدیق کریں | Acknowledge", key=f"ack_{a['id']}"):
+            _ack_lang=st.session_state.get("ui_lang","both")
+            _ack_word={"urdu":"تصدیق کریں","english":"Acknowledge"}.get(_ack_lang,"تصدیق کریں | Acknowledge")
+            if st.button(f"✅ {a['patient_name']} — {a['medicine_name']} · {format_pkt(a['sent_at'])} · {_ack_word}", key=f"ack_{a['id']}"):
                 acknowledge(con, a["id"], by="Family")
                 coord.log("Family Alert Agent", "done", f"Alert #{a['id']} acknowledged by family.")
                 st.rerun()
