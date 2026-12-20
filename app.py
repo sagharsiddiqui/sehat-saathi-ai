@@ -339,7 +339,7 @@ def render_patient_mode():
         if _lang_now=="both":
             def _row(ur,en,big=False):
                 fs="2.3rem" if big else "1.6rem"; lh="2.4" if big else "2.1"
-                return f'<div style="display:flex;justify-content:space-between;align-items:center;gap:2rem"><div dir="ltr" style="text-align:left;font-size:{fs};line-height:{lh};font-weight:800">{esc(en)}</div><div style="text-align:right;font-size:{fs};line-height:{lh};font-weight:800">{esc(ur)}</div></div>'
+                return f'<div style="display:flex;justify-content:space-between;align-items:center;gap:2rem"><div style="text-align:left;font-size:{fs};line-height:{lh};font-weight:800">{esc(ur)}</div><div dir="ltr" style="text-align:right;font-size:{fs};line-height:{lh};font-weight:800">{esc(en)}</div></div>'
             st.markdown(f'<div class="{card_class}"><div class="patient-status">{heading} · {food}</div>'+_row(medicine_name_urdu(d["medicine_name"]),d["medicine_name"],True)+_row(strength,d["strength"] or "")+_row(dose_line,d["dosage"] or "")+_row(when,d["reminder_time"])+f'<div class="patient-status">{_patient_status_urdu(d["status"])}</div></div>', unsafe_allow_html=True)
         else:
             st.markdown(
