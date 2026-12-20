@@ -50,8 +50,8 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
 .stApp{background:linear-gradient(180deg,#fdfbf5,#eef6ee)} h1{color:#14532d}
 div[data-testid="stSidebar"]{background:linear-gradient(180deg,#F5FAFA,#e0f2f1);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important;color:white !important}
-div[data-testid="stTabs"] button{border-radius:14px;background:#e0f2f1;margin:0 4px;padding:0.8rem 1.2rem}
-div[data-testid="stTabs"] button[aria-selected="true"]{background:linear-gradient(135deg,#0E7C86,#14a3b0);color:white;box-shadow:0 4px 12px rgba(14,124,134,.35)}
+div[data-testid="stTabs"] button{border-radius:14px !important;background:#e0f2f1 !important;margin:0 4px !important;padding:0.8rem 1.2rem !important}
+div[data-testid="stTabs"] button[aria-selected="true"]{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important;color:white !important;box-shadow:0 4px 12px rgba(14,124,134,.35)}
 div[data-testid="stDownloadButton"] button{border-radius:14px;background:linear-gradient(135deg,#00695c,#26a69a);color:white;font-weight:800;box-shadow:0 4px 14px rgba(20,83,45,.35)} div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#00838f,#26c6da);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px)}
 div[data-testid="stHorizontalBlock"]>div:nth-child(1) div[data-testid="stButton"] button{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important}
 div[data-testid="stHorizontalBlock"]>div:nth-child(2) div[data-testid="stButton"] button{background:linear-gradient(135deg,#F59E0B,#fbbf24) !important}
