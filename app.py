@@ -7,7 +7,7 @@ import streamlit as st
 from agents import prescription_agent
 from agents.coordinator import Coordinator
 from agents.family_alert_agent import escalate_dose, acknowledge
-from agents.health_monitoring_agent import refill_warnings
+from agents.health_monitoring_agent import follow_up_warnings, refill_warnings
 from agents.medicine_safety_agent import safety_flags
 from agents.translation_agent import timing_label, urdu_instruction
 from agents.voice_assistant_agent import interpret_confirmation
@@ -45,6 +45,8 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .patient-med{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:2.3rem;line-height:2.4;font-weight:800}
 .patient-line{font-family:'Noto Naskh Arabic',serif;font-size:1.6rem;line-height:2.1;font-weight:700}
 .patient-status{font-family:'Noto Naskh Arabic',serif;font-size:1.5rem;line-height:2;font-weight:800}
+.emergency-box{direction:rtl;text-align:center;border:4px solid #c62828;border-radius:18px;padding:0.8rem;margin:1rem 0;background:rgba(198,40,40,0.10)}
+.emergency-box .patient-line{color:#c62828}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
     st.markdown(f'<div class="{"urdu-big" if big else "urdu"}">{text}</div>',unsafe_allow_html=True)
@@ -132,6 +134,27 @@ def _patient_status_urdu(status):
     return {"Taken": "✅ لے لی", "Skipped": "نہیں لی", "Snoozed": "⏰ باقی ہے",
             "Unconfirmed": "⏰ باقی ہے", "Missed / Alerted": "⚠️ وقت گزر گیا — باقی ہے"}.get(status, "⏰ باقی ہے")
 
+def render_emergency_button(patient):
+    st.markdown('<div class="emergency-box"><div class="patient-line">'
+                'اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔</div></div>',
+                unsafe_allow_html=True)
+    if st.button("🚨 مدد چاہیے (Emergency Help)", key=f"emergency_{patient['id']}",
+                 type="primary", use_container_width=True):
+        row, dose, msg = db.create_emergency_alert(con, patient["id"])
+        link = whatsapp_link(patient["family_phone"], msg)
+        st.session_state["emergency_done"] = {
+            "patient_id": patient["id"], "link": link, "logged": row is not None}
+        st.rerun()
+    done = st.session_state.get("emergency_done")
+    if done and done.get("patient_id") == patient["id"]:
+        urdu("✅ گھر والوں کو خبر کر دی گئی ہے۔ آرام سے بیٹھیں، مدد آ رہی ہے۔", big=True)
+        st.caption("Family has been notified in the app alert log. "
+                   "WhatsApp is click-to-send only — it is not auto-sent.")
+        if done.get("link"):
+            st.markdown(f"[📲 WhatsApp par family ko foran bhejein]({done['link']})")
+        else:
+            st.caption("Family WhatsApp number nahi diya gaya — alert app log mein record hai.")
+
 def render_patient_mode():
     patients = db.list_patients(con)
     if not patients:
@@ -148,6 +171,7 @@ def render_patient_mode():
     urdu(f"السلام علیکم، {patient['name']}!", big=True)
     urdu("یہ آپ کی آج کی دوائیں ہیں۔")
     st.caption("Assalam-o-Alaikum! These are your medicines for today.")
+    render_emergency_button(patient)
     doses = [d for d in db.list_doses(con) if d["patient_id"] == pid]
     if not doses:
         urdu("آج کوئی دوا نہیں ہے۔ آرام کریں۔", big=True)
@@ -181,6 +205,8 @@ def render_patient_mode():
             continue
         if d["status"] == "Skipped":
             urdu("یہ دوا نہیں لی گئی۔ نگہداشت کرنے والے کو بتا دیا جائے گا۔")
+            if d["missed_reason"]:
+                urdu(f"وجہ: {db.missed_reason_label(d['missed_reason'])}")
             continue
         cols = st.columns(3)
         if cols[0].button("🔊 آواز سنیں", key=f"patient_listen_{d['id']}", use_container_width=True):
@@ -202,6 +228,15 @@ def render_patient_mode():
             db.snooze_dose(con, d["id"], 10)
             coord.log("Reminder Agent", "done", f"Patient Mode: dose #{d['id']} snoozed 10 minutes.")
             st.rerun()
+        with st.expander("دوا نہیں لی — وجہ بتائیں (I did not take it — tell us why)"):
+            reason_cols = st.columns(len(db.MISSED_REASONS))
+            for idx, (code, ur, en) in enumerate(db.MISSED_REASONS):
+                if reason_cols[idx].button(f"{ur}\n({en})", key=f"patient_skip_{d['id']}_{code}",
+                                           use_container_width=True):
+                    db.set_dose_status(con, d["id"], "Skipped", "patient_mode", reason=code)
+                    coord.log("Monitoring Agent", "done",
+                              f"Patient Mode: dose #{d['id']} skipped, reason {code}.")
+                    st.rerun()
         if is_next:
             st.divider()
             urdu("🎙️ بول کر بھی بتا سکتے ہیں: «میں نے دوا لے لی»")
@@ -259,8 +294,11 @@ with tabs[0]:
     st.metric("مجموعی پابندی (Overall Adherence)", f"{adh['percent']}%", help=f"{adh['taken']} of {adh['total']} doses taken")
     if adh["total"] and adh["counts"].get("Missed / Alerted", 0) == 0 and adh["taken"]:
         st.success(f"🔥 Streak: {adh['taken']} dose(s) taken, none missed/alerted so far.")
+    db.record_refill_alerts(con)
     for w in refill_warnings(con):
         st.warning(w)
+    for w in follow_up_warnings(con):
+        st.info(w)
     doses = db.list_doses(con)
     upcoming = [d for d in doses if d["status"] in ("Unconfirmed", "Snoozed")]
     if upcoming:
@@ -280,7 +318,7 @@ with tabs[0]:
         st.success(f"Checked. Escalated {len(acted)} dose(s).")
         st.rerun()
     alerts = db.list_alerts(con, 10)
-    unack = [a for a in alerts if a["level"] >= 2 and a["channel"] == "in_app" and not a["acknowledged_at"]]
+    unack = [a for a in alerts if a["level"] >= 2 and a["channel"] not in ("email", "whatsapp_click_to_send") and not a["acknowledged_at"]]
     if unack:
         st.subheader("🔴 خاندان کے الرٹ (Family Alerts)")
         for a in unack:
@@ -389,7 +427,9 @@ with tabs[2]:
                 e["frequency"] = st.text_input("Frequency", value=med.get("frequency", ""), key=f"med_freq_{i}")
                 e["timing"] = st.text_input("Timing", value=med.get("timing", ""), key=f"med_timing_{i}")
                 e["instructions"] = st.text_input("Instructions (Urdu/simple)", value=med.get("instructions", ""), key=f"med_instr_{i}")
-                e["quantity"] = st.number_input("Quantity (tablets, 0 = unknown)", min_value=0, value=0, key=f"med_qty_{i}") or None
+                e["quantity"] = st.number_input("گولیاں باقی (Tablets remaining, 0 = unknown)", min_value=0, value=int(med.get("quantity") or 0), key=f"med_qty_{i}") or None
+                e["duration_days"] = st.number_input("کورس کے دن (Course duration days, 0 = unknown)", min_value=0, value=int(med.get("duration_days") or 0), key=f"med_duration_{i}") or None
+                e["follow_up_after_days"] = st.number_input("ڈاکٹر سے دوبارہ ملاقات کتنے دن بعد (Follow-up after days, 0 = none)", min_value=0, value=0, key=f"med_followup_{i}") or None
                 e["reminder_times"] = st.text_input("Reminder Times (HH:MM, comma separated)",
                                                     value=med.get("reminder_times", "08:00"), key=f"med_times_{i}")
                 st.caption(urdu_instruction(e))
@@ -457,7 +497,10 @@ with tabs[3]:
         st.dataframe(pd.DataFrame([{
             "Patient": s["patient_name"], "Medicine": s["medicine_name"], "Strength": s["strength"] or "—",
             "Dosage": s["dosage"] or "—", "Frequency": s["frequency"] or "—",
-            "Reminder Time": s["reminder_time"], "Active": "Yes" if s["active"] else "No",
+            "Reminder Time": s["reminder_time"],
+            "Tablets Left": s["quantity_remaining"] if s["quantity_remaining"] is not None else "—",
+            "Follow-up": s["follow_up_date"] or "—",
+            "Active": "Yes" if s["active"] else "No",
         } for s in schedules]), width='stretch')
         sid = st.selectbox("Choose a schedule to deactivate", [s["id"] for s in schedules],
                            format_func=lambda i: f"Schedule {i}", key="deactivate_sid")
@@ -482,14 +525,19 @@ with tabs[4]:
         st.markdown(f"### {d['patient_name']} — {d['medicine_name']} {d['strength'] or ''}")
         st.write(f"{timing_label(d['reminder_time'], d['instructions'])} · {d['dosage'] or ''} · "
                  f"Time {d['reminder_time']} · Status: **{d['status']}**"
-                 + (f" · Snoozed until {d['snoozed_until']}" if d["snoozed_until"] else ""))
+                 + (f" · Snoozed until {d['snoozed_until']}" if d["snoozed_until"] else "")
+                 + (f" · وجہ (Reason): {db.missed_reason_label(d['missed_reason'])}" if d["missed_reason"] else "")
+                 + (f" · گولیاں باقی (Tablets left): {d['quantity_remaining']}" if d["quantity_remaining"] is not None else ""))
+        reason_sel = st.selectbox("نہ لینے کی وجہ (Reason if skipped)",
+                                  [c for c, _, _ in db.MISSED_REASONS],
+                                  format_func=db.missed_reason_label, key=f"reason_{d['id']}")
         cols = st.columns(4)
         if cols[0].button(f"✅ دوا لے لی (Mark Taken) #{d['id']}", key=f"taken_{d['id']}"):
             db.set_dose_status(con, d["id"], "Taken", "manual")
             coord.log("Monitoring Agent", "done", f"Dose #{d['id']} marked Taken.")
             st.rerun()
         if cols[1].button(f"⏭️ نہیں لی (Mark Skipped) #{d['id']}", key=f"skipped_{d['id']}"):
-            db.set_dose_status(con, d["id"], "Skipped", "manual"); st.rerun()
+            db.set_dose_status(con, d["id"], "Skipped", "manual", reason=reason_sel); st.rerun()
         if cols[2].button(f"😴 بعد میں یاد دلاؤ (Snooze 10 min) #{d['id']}", key=f"snooze_{d['id']}"):
             db.snooze_dose(con, d["id"], 10)
             coord.log("Reminder Agent", "done", f"Dose #{d['id']} snoozed 10 minutes.")
@@ -540,6 +588,11 @@ with tabs[5]:
              "family alert 30 minute tak acknowledge na ho; Simulate button poora ladder demo ke liye foran dikhata hai).")
     if st.button("🚨 خوراک چھوٹنے کا ڈیمو (Simulate Missed Dose)", key="simulate_alerts_tab"):
         simulate_missed()
+    db.record_refill_alerts(con)
+    for w in refill_warnings(con):
+        st.warning(w)
+    for w in follow_up_warnings(con):
+        st.info(w)
     sim = st.session_state.get("last_simulation")
     if sim:
         st.success("Last simulation steps:")
@@ -561,7 +614,7 @@ with tabs[5]:
             "Channel": a["channel"], "Status": a["status"], "Sent At": a["sent_at"],
             "Acknowledged By": a["acknowledged_by"] or "—", "Acknowledged At": a["acknowledged_at"] or "—",
         } for a in alerts]), width='stretch')
-        unack = [a for a in alerts if a["level"] >= 2 and a["channel"] == "in_app" and not a["acknowledged_at"]]
+        unack = [a for a in alerts if a["level"] >= 2 and a["channel"] not in ("email", "whatsapp_click_to_send") and not a["acknowledged_at"]]
         for a in unack:
             if st.button(f"✅ Family Acknowledge Alert #{a['id']}", key=f"ack_{a['id']}"):
                 acknowledge(con, a["id"], by="Family")
@@ -576,6 +629,15 @@ with tabs[6]:
     adh = db.adherence(con)
     st.metric("پابندی (Adherence)", f"{adh['percent']}%", help=f"{adh['taken']} taken of {adh['total']} total doses")
     st.write(f"Taken: {adh['taken']} · Total: {adh['total']} · Breakdown: {adh['counts']}")
+    st.subheader("📅 ہفتہ وار پابندی — آخری 7 دن (Weekly Adherence, Last 7 Days)")
+    weekly = db.weekly_adherence(con)
+    if any(w["total"] for w in weekly):
+        wdf = pd.DataFrame([{"Day": f"{w['day']} {w['date'][5:]}", "Adherence %": w["percent"],
+                             "Taken": w["taken"], "Total": w["total"]} for w in weekly])
+        st.bar_chart(wdf.set_index("Day")["Adherence %"])
+        st.dataframe(wdf, width='stretch')
+    else:
+        st.write("ابھی ہفتہ وار ڈیٹا نہیں ہے۔ (No weekly data yet — load Demo Mode.)")
     rows = db.per_medicine_adherence(con)
     if rows:
         df = pd.DataFrame([{
@@ -589,6 +651,20 @@ with tabs[6]:
                            "sehat_saathi_adherence.csv", "text/csv", key="csv_btn")
     else:
         st.write("No dose data yet.")
+    st.subheader("🗂️ خوراک کی تفصیل اور وجوہات (Dose History & Missed Reasons)")
+    history = db.dose_history(con, 100)
+    if history:
+        hdf = pd.DataFrame([{
+            "Date": h["dose_date"], "Time": h["reminder_time"], "Patient": h["patient_name"],
+            "Medicine": h["medicine_name"], "Strength": h["strength"] or "—",
+            "Status": h["status"],
+            "Missed Reason": db.missed_reason_label(h["missed_reason"]) if h["missed_reason"] else "—",
+            "Confirmed At": h["confirmed_at"] or "—", "Method": h["input_method"] or "—",
+        } for h in history])
+        st.dataframe(hdf, width='stretch')
+        st.download_button("تفصیلی رپورٹ ڈاؤن لوڈ کریں (Download Dose History CSV)",
+                           hdf.to_csv(index=False).encode(),
+                           "sehat_saathi_dose_history.csv", "text/csv", key="history_csv_btn")
 
 st.caption("Hackathon prototype. AI does not diagnose or decide doses — caregiver verification is required. "
            "Alerts need the app or alert_worker.py running with a shared database; see README for production architecture.")

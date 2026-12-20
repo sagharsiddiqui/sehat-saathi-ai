@@ -25,8 +25,12 @@ Pak Angels Generative & Agentic AI Training — Cohort 12 Mid-Term Hackathon
 - 📸 Prescription AI: upload → extraction (confidence + needs-review flags) → naam mismatch warning + caregiver override audit → editable verification → sirf verified save. Sample prescription demo button bhi hai
 - 🗓️ Schedule: insaani labels, tasveeri timing cards, deactivate confirmation ke saath, twice-daily = do reminder rows
 - 🎙️ Voice confirmation: mic se "Maine dawa le li" → Groq Whisper → dose Taken. Key na ho to manual + labelled demo simulation
-- 📊 Dashboard: foran refresh metrics, adherence, streak, refill warning, upcoming dose
-- 📈 Reports: sahi adherence math, per-medicine table, chart, CSV download
+- 📊 Dashboard: foran refresh metrics, adherence, streak, upcoming dose, **refill warning** aur **doctor follow-up reminder**
+- 💊 **Refill warning (دوا ختم ہونے والی ہے):** goliyan track hoti hain (Mark Taken par kam hoti hain); 3 din ya kam stock bache to Dashboard + Family Alerts par Urdu+English warning aur alert log entry (roz ek hi, duplicate nahi). Demo mein Cetirizine sirf 2 goliyan ke saath ye warning khud dikhti hai
+- 🩺 **Doctor follow-up reminder:** course duration ya follow-up date save ho to 3 din ke andar Dashboard/Family Alerts par yaad dehani (demo: Paracetamol follow-up 2 din baad)
+- 📝 **Missed-dose reason:** dose na lene ki wajah (بھول گیا / دوا ختم تھی / طبیعت خراب / باہر تھا / دیگر) Dose Tracking aur Patient Mode se select hoti hai, Reports table + CSV mein dikhti hai
+- 🚨 **Emergency button (مدد چاہیے):** Patient Mode mein bara laal button — dabane par family alert log entry + WhatsApp click-to-send link, patient ko tasdeeq «گھر والوں کو خبر کر دی گئی ہے» (WhatsApp auto-send nahi hota, imaandari se likha hai)
+- 📈 Reports: sahi adherence math, **hafta waar (7 din) adherence chart**, per-medicine table, dose history + missed reasons, CSV downloads
 - 🎬 One-click Demo Mode: sample patient + medicines + aaj ki doses
 - 👵 **Patient Mode (مریض موڈ)** — sidebar se mode switch: buzurg patient ke liye simple single screen. Sirf aaj ki doses baray Urdu cards mein (صبح/دوپہر/رات, dawa ka naam Urdu script mein, khane se pehle/baad, اگلی دوا highlighted), baray buttons: **🔊 آواز سنیں** (female Urdu voice), **✅ دوا لے لی**, **⏰ بعد میں یاد دلاؤ**, aur agli dose par bol kar confirmation. Koi table/settings/delete nahi. Caregiver Mode (نگہداشت موڈ) default hai, us mein saare tabs hain.
 
@@ -100,9 +104,9 @@ python alert_worker.py
 
 1. App kholein (koi login nahi) → **One-Click Demo Mode** dabayein. (5s)
 2. **Prescription AI** → Sample Prescription → extraction, confidence, safety flags dikhayein → caregiver verify tick → Save. Agent panel mein checkmarks dikhayein. (25s)
-3. Sidebar se **👵 مریض موڈ (Patient Mode)** on karein → buzurg ki simple screen: اگلی دوا bara Urdu card → **🔊 آواز سنیں** (female Urdu voice) sunayein → **✅ دوا لے لی** dabayein → "شاباش!" confirmation. Phir نگہداشت موڈ par wapas aayein. (20s)
+3. Sidebar se **👵 مریض موڈ (Patient Mode)** on karein → buzurg ki simple screen: اگلی دوا bara Urdu card → **🔊 آواز سنیں** (female Urdu voice) sunayein → **✅ دوا لے لی** dabayein → "شاباش!" confirmation. **🚨 مدد چاہیے** emergency button bhi dikhayein. Phir نگہداشت موڈ par wapas aayein — Dashboard par **دوا ختم ہونے والی ہے** refill warning aur doctor follow-up reminder khud nazar aayega. (25s)
 4. **🚨 Simulate Missed Dose** → reminder repeat → family laal alert → alert log → WhatsApp link → Family Acknowledge. (30s)
-5. **Reports** → adherence % aur CSV dikhayein. Aakhri line: "AI dose decide nahi karta, caregiver verify karta hai — aur dose miss ho to family ko khabar milti hai." (10s)
+5. **Reports** → hafta waar adherence chart, missed-dose reasons aur CSV dikhayein. Aakhri line: "AI dose decide nahi karta, caregiver verify karta hai — aur dose miss ho to family ko khabar milti hai." (10s)
 
 ## Tests
 
@@ -110,7 +114,7 @@ python alert_worker.py
 python -m pytest tests/ -v
 ```
 
-DB logic, alert escalation (no duplicates), adherence math, worker overdue logic, aur Streamlit AppTest (open access + demo banner, demo mode, simulate missed dose, mark taken, Patient Mode cards/mark-taken/snooze/empty state) cover hain.
+DB logic, alert escalation (no duplicates), adherence math, refill stock/warning, missed-dose reasons, weekly adherence, follow-up logic, emergency alert, worker overdue logic, aur Streamlit AppTest (open access + demo banner, demo mode, simulate missed dose, mark taken, Patient Mode cards/mark-taken/snooze/empty state/emergency) cover hain.
 
 ## Project structure
 

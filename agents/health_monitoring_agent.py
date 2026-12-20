@@ -1,11 +1,22 @@
 from database import db
-def summary(con): return db.adherence(con)
+
+def summary(con):
+    return db.adherence(con)
+
 def refill_warnings(con):
-    out=[]
-    rows=con.execute("""SELECT p.name patient_name,m.name,m.quantity,COUNT(s.id) per_day FROM medicines m
-      JOIN patients p ON p.id=m.patient_id JOIN schedules s ON s.medicine_id=m.id AND s.active=1
-      WHERE m.quantity IS NOT NULL GROUP BY m.id""").fetchall()
-    for r in rows:
-        days=r["quantity"]//max(r["per_day"],1)
-        if days<=5: out.append(f"Refill warning: {r['patient_name']} — {r['name']} approx {days} day(s) left.")
+    """Urdu+English refill warnings when <=3 days of stock remain."""
+    return [db.refill_message(item) for item in db.low_stock_medicines(con, days_threshold=3)]
+
+def follow_up_warnings(con):
+    out = []
+    for item in db.follow_up_reminders(con, within_days=3):
+        when = ("آج" if item["days_until"] == 0 else
+                f"{abs(item['days_until'])} دن پہلے" if item["days_until"] < 0 else
+                f"{item['days_until']} دن میں")
+        label = "ڈاکٹر سے دوبارہ ملاقات" if item["kind"] == "follow_up" else "دوا کا کورس ختم"
+        out.append(
+            f"🩺 {label}: {item['patient_name']} — {item['medicine_name']} "
+            f"({item['due_date']}, {when})۔ براہ کرم ڈاکٹر سے رابطہ کریں۔\n"
+            f"Doctor follow-up/course end: {item['patient_name']} — {item['medicine_name']} "
+            f"due {item['due_date']} ({item['days_until']} day(s) from today).")
     return out
