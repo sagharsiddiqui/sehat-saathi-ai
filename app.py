@@ -49,6 +49,10 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .emergency-box .patient-line{color:#c62828}
 </style>""",unsafe_allow_html=True)
 def urdu(text,big=False):
+    try:
+        text=tr(str(text))
+    except Exception:
+        pass
     # Wrap Latin/number runs in bidi isolates so mixed Urdu+English never
     # jumps to a strange position (RTL/LTR mixing fix, app-wide).
     safe = html.escape(str(text))
