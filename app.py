@@ -30,7 +30,7 @@ st.markdown("""<style>
 .urdu-big{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',serif;font-size:2rem;line-height:2.4;font-weight:800;padding:0.3em 0;overflow:visible}
 .eng-sub{font-size:0.85rem;opacity:0.75}
 h1,h2,h3{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic',sans-serif !important;font-weight:700 !important;line-height:2.2 !important;padding:0.2em 0;overflow:visible}
-div[data-testid="stButton"] button{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.2rem;font-weight:700;line-height:1.9;padding:0.7rem 1rem;height:auto;min-height:3.2rem;white-space:normal;overflow:visible}
+div[data-testid="stButton"] button{color:white !important;text-shadow:0 1px 2px rgba(0,0,0,.35);font-family:'Noto Naskh Arabic',sans-serif;font-size:1.2rem;font-weight:700;line-height:1.9;padding:0.7rem 1rem;height:auto;min-height:3.2rem;white-space:normal;overflow:visible}
 div[data-testid="stButton"] button p{line-height:1.9;overflow:visible}
 div[data-testid="stTabs"] button{font-family:'Noto Naskh Arabic',sans-serif;font-size:1.15rem;font-weight:700;line-height:1.9;height:auto;min-height:3rem;padding:0.5rem 0.8rem;white-space:normal;overflow:visible}
 div[data-testid="stTabs"] button p{line-height:1.9;overflow:visible}
