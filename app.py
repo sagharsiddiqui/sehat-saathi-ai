@@ -656,7 +656,7 @@ with tabs[2]:
                 _f=str(e["frequency"] or "").strip().upper(); _t=str(e["timing"] or "").strip().upper()
                 _mean=[_codes[c] for c in (_f,_t) if c in _codes]
                 if _mean:
-                    st.caption("💡 " + " | ".join(_mean))
+                    st.markdown("**💡 " + " | ".join(_mean) + "**")
                 st.caption(urdu_instruction(e))
                 edited.append(e)
             verified = st.checkbox("Caregiver verification: I checked every medicine, dose and time above", key="rx_verified")
