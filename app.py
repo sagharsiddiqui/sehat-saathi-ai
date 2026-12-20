@@ -230,13 +230,6 @@ if _lang!="english":
     st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
 if _lang!="urdu":
     st.caption("Verified schedule · Urdu voice · Voice confirmation · Family alert")
-_act=st.session_state.get("agent_activity",[])
-if _act:
-    _last=_act[-1]; _icon="✅" if _last["status"]=="done" else "⏳" if _last["status"]=="working" else "⚠️"
-    with st.expander(f"{_icon} 🤖 {_last['agent']} · {_last.get('time','')} — {_last['detail']}", expanded=False):
-        for _it in reversed(_act[-12:]):
-            _ic="✅" if _it["status"]=="done" else "⏳" if _it["status"]=="working" else "⚠️"
-            st.write(f"{_ic} **{_it['agent']}** · {_it.get('time','')} — {_it['detail']}")
 if st.session_state.get("ack_done") is not None:
     st.success("✅ شکریہ! آپ کی تصدیق موصول ہو گئی ہے۔ خاندان کو مزید الرٹ نہیں بھیجا جائے گا۔\n\n"
                "Thank you! Your acknowledgement was received. No further family alerts will be sent for this dose.")
