@@ -475,7 +475,7 @@ with tabs[0]:
     adh = db.adherence(con, due_only=True)
     def metric_card(col, urdu_label, english_label, value):
         col.markdown(
-            f'<div style="border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px 14px">'
+            f'<div style="background:linear-gradient(135deg,#ffffff,#e8f5e9);border:2px solid #2e7d32;border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px rgba(46,125,50,.18)">'
             + (f'<div dir="rtl" style="text-align:right;font-family:\'Noto Naskh Arabic\',serif;font-size:1.15rem;font-weight:700;line-height:1.9">{urdu_label}</div>' if st.session_state.get("ui_lang","both")!="english" else "")
             + (f'<div dir="ltr" style="text-align:left;min-width:40%;font-size:.82rem;opacity:.65;margin-top:2px">{english_label}</div>' if st.session_state.get("ui_lang","both")!="urdu" else "")
             + f'<div style="font-size:2rem;font-weight:800;margin-top:6px">{value}</div></div>',
