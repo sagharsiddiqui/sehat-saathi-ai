@@ -329,14 +329,17 @@ def render_patient_mode():
         dose_line = dosage_urdu(d["dosage"] or "")
         food = timing_label(d["reminder_time"], d["instructions"])
         when = spoken_time_urdu(d["reminder_time"])
-        heading = "⭐ اگلی دوا" if is_next else "آج کی دوا"
+        _lang_now=st.session_state.get("ui_lang","both")
+        heading = ("⭐ اگلی دوا" if is_next else "آج کی دوا") if _lang_now!="english" else ("⭐ Next medicine" if is_next else "Today's medicine")
+        if _lang_now=="english":
+            med_urdu=d["medicine_name"]; strength=d["strength"] or ""; dose_line=d["dosage"] or ""; when=d["reminder_time"]
         st.markdown(
             f'<div class="{card_class}">'
             f'<div class="patient-status">{heading} · {food}</div>'
             f'<div class="patient-med">{esc(med_urdu)}</div>'
-            + (f'<div class="patient-line">طاقت: {esc(strength)}</div>' if strength else "")
+            + (f'<div class="patient-line">{esc(strength)}</div>' if strength else "")
             + (f'<div class="patient-line">{esc(dose_line)}</div>' if dose_line else "")
-            + f'<div class="patient-line">وقت: {when}</div>'
+            + f'<div class="patient-line">{when}</div>'
             f'<div class="patient-status">{_patient_status_urdu(d["status"])}</div>'
             f'</div>', unsafe_allow_html=True)
         st.caption(f"{d['medicine_name']} {d['strength'] or ''} · {d['reminder_time']} · {d['status']}")
