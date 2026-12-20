@@ -382,9 +382,9 @@ with tabs[0]:
     def metric_card(col, urdu_label, english_label, value):
         col.markdown(
             f'<div style="border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:12px 14px">'
-            f'<div dir="rtl" style="text-align:right;font-family:\'Noto Naskh Arabic\',serif;font-size:1.15rem;font-weight:700;line-height:1.9">{urdu_label}</div>'
-            f'<div dir="ltr" style="text-align:left;font-size:.82rem;opacity:.65;margin-top:2px">{english_label}</div>'
-            f'<div style="font-size:2rem;font-weight:800;margin-top:6px">{value}</div></div>',
+            + (f'<div dir="rtl" style="text-align:right;font-family:\'Noto Naskh Arabic\',serif;font-size:1.15rem;font-weight:700;line-height:1.9">{urdu_label}</div>' if st.session_state.get("ui_lang","both")!="english" else "")
+            + (f'<div dir="ltr" style="text-align:left;font-size:.82rem;opacity:.65;margin-top:2px">{english_label}</div>' if st.session_state.get("ui_lang","both")!="urdu" else "")
+            + f'<div style="font-size:2rem;font-weight:800;margin-top:6px">{value}</div></div>',
             unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     metric_card(c1, "رجسٹرڈ مریض", "Patients", m["patients"])
