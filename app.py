@@ -257,16 +257,27 @@ def render_emergency_button(patient):
     if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}",
                  type="primary", use_container_width=True):
         row, dose, msg = db.create_emergency_alert(con, patient["id"])
+        # Emergency: email family automatically — patient may not be able to tap WhatsApp.
+        _emailed=False
+        if patient["family_email"]:
+            try:
+                from services.notification_service import send_email as _se
+                _ok,_detail=_se(patient["family_email"],
+                    f"🚨 Sehat Saathi Emergency — {patient['name']} needs help",
+                    msg, email_config)
+                _emailed=bool(_ok)
+            except Exception:
+                _emailed=False
         link = whatsapp_link(patient["family_phone"], msg)
         st.session_state["emergency_done"] = {
             "patient_id": patient["id"], "link": link, "logged": row is not None,
-            "phone": patient["family_phone"], "msg": msg}
+            "phone": patient["family_phone"], "msg": msg, "emailed": _emailed}
         st.rerun()
     done = st.session_state.get("emergency_done")
     if done and done.get("patient_id") == patient["id"]:
         if done.get("logged") and done.get("link"):
             urdu("✅ مدد کا الرٹ ریکارڈ ہو گیا ہے۔ آرام سے بیٹھیں۔", big=True)
-            st.caption("Emergency alert recorded. WhatsApp is click-to-send only — tap the link below to actually send it; it is not auto-sent.")
+            st.caption("Emergency alert recorded" + (" and emailed to family automatically." if done.get("emailed") else ".") + " WhatsApp below is click-to-send only.")
             whatsapp_smart_button(done.get("phone"), done.get("msg",""),
                                   "خاندان کو WhatsApp پر فوراً بھیجیں  |  Send to family on WhatsApp now")
         elif done.get("logged"):
