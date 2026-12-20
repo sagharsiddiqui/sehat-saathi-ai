@@ -516,8 +516,8 @@ with tabs[1]:
     else:
         st.write("No matching patient.")
     if patients:
-        st.subheader("Edit / Delete Patient")
-        pid_sel = st.selectbox("Select Patient", [p["id"] for p in patients],
+        st.subheader(tr("مریض میں تبدیلی / حذف  |  Edit / Delete Patient"))
+        pid_sel = st.selectbox(tr("مریض منتخب کریں  |  Select Patient"), [p["id"] for p in patients],
                                format_func=lambda i: f"{i} — {db.get_patient(con, i)['name']}", key="edit_pid")
         p = db.get_patient(con, pid_sel)
         new_name = st.text_input("Edit Name", value=p["name"], key=f"edit_name_{pid_sel}")
@@ -534,7 +534,7 @@ with tabs[1]:
         new_fam2_name = st.text_input(tr("Edit Second Family Contact Name  |  escalation"), value=p["family2_name"] or "", key=f"edit_fam2_name_{pid_sel}")
         new_fam2_email = st.text_input("Edit Second Family Email", value=p["family2_email"] or "", key=f"edit_fam2_email_{pid_sel}")
         new_fam2_phone = st.text_input("Edit Second Family WhatsApp Phone", value=p["family2_phone"] or "", key=f"edit_fam2_phone_{pid_sel}")
-        if st.button("Save Changes", key="edit_save"):
+        if st.button(tr("تبدیلیاں محفوظ کریں  |  Save Changes"), key="edit_save"):
             try:
                 db.update_patient(con, pid_sel, name=new_name, age=new_age, gender=new_gender,
                                   conditions=new_conditions, phone=new_phone, family_name=new_fam_name,
@@ -546,9 +546,9 @@ with tabs[1]:
                 st.error(str(e))
         is_demo = p["name"] == "Demo Patient"
         if is_demo:
-            st.caption("Demo Patient delete nahi hota — Demo Mode dobara load karne se demo reset ho jata hai. (Demo Patient is protected from deletion.)")
-        confirm_del = st.checkbox("I confirm deleting this patient and their data", key=f"confirm_delete_patient_{pid_sel}")
-        if st.button("Delete Patient", key="delete_patient_btn", disabled=is_demo):
+            st.caption("ڈیمو مریض حذف نہیں ہوتا — ڈیمو دوبارہ لوڈ کرنے سے ری سیٹ ہو جاتا ہے۔\n\nDemo Patient is protected from deletion; reloading Demo Mode resets it.")
+        confirm_del = st.checkbox(tr("میں اس مریض اور اس کا ڈیٹا حذف کرنے کی تصدیق کرتا ہوں  |  I confirm deleting this patient and their data"), key=f"confirm_delete_patient_{pid_sel}")
+        if st.button(tr("مریض حذف کریں  |  Delete Patient"), key="delete_patient_btn", disabled=is_demo):
             if confirm_del:
                 db.delete_patient(con, pid_sel)
                 st.session_state.pop(f"confirm_delete_patient_{pid_sel}", None)
