@@ -55,7 +55,7 @@ div[data-testid="stTabs"] button[aria-selected="true"]{background:#2e7d32;color:
 div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#2e7d32,#66bb6a);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(46,125,50,.45)}
 div[data-testid="stAlert"]{border-radius:16px;border:2px solid #a5d6a7;box-shadow:0 4px 14px rgba(46,125,50,.15);font-weight:700}
 input,textarea,select{border-radius:10px !important}
-div[data-testid="stDataFrame"]{border:2px solid #a5d6a7;border-radius:14px;overflow:hidden}
+div[data-testid="stDataFrame"]{border:2px solid #2e7d32;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(46,125,50,.18)}
 div[data-testid="stExpander"]{border:2px solid #a5d6a7;border-radius:14px;background:#f7fbf7}
 h2,h3{color:#14532d}
 div[data-testid="stMetric"]{background:linear-gradient(135deg,#ffffff,#e8f5e9);border:2px solid #2e7d32;border-radius:16px;padding:1rem;box-shadow:0 4px 14px rgba(46,125,50,.15)}
