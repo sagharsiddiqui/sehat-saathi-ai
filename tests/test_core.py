@@ -13,7 +13,7 @@ def con(tmp_path):
     return db.init_db(str(tmp_path/"test.db"))
 
 def make_patient(con):
-    return db.add_patient(con,"Demo Patient",65,family_name="Fam",family_email="fam@example.com",family2_name="Fam2",family2_email="fam2@example.com")
+    return db.add_patient(con,"Demo Patient",65,family_name="Fam",family_email="fam@example.com",family_phone="923001111111",family2_name="Fam2",family2_email="fam2@example.com")
 
 def test_patient_validation_and_duplicate(con):
     with pytest.raises(ValueError): db.add_patient(con,"",65)

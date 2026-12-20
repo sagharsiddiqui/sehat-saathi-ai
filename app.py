@@ -493,16 +493,10 @@ with tabs[1]:
     st.subheader(tr("نیا مریض شامل کریں  |  Add Patient"))
     with st.form("add_patient_form", clear_on_submit=True):
         name = st.text_input(tr("مریض کا نام  |  Patient Name *"), key="p_name")
-        age = st.number_input(tr("عمر  |  Age *"), min_value=0, max_value=150, value=65, key="p_age")
-        gender = st.selectbox(tr("جنس  |  Gender"), ["", "Female", "Male", "Other"], key="p_gender")
-        conditions = st.text_input(tr("طبی معلومات / نوٹس  |  Medical Conditions / Notes"), key="p_conditions")
-        phone = st.text_input(tr("مریض کا فون  |  Patient Phone"), key="p_phone")
-        fam_name = st.text_input(tr("خاندان کے رابطے کا نام  |  Family Contact Name"), key="p_fam_name")
-        fam_email = st.text_input(tr("خاندان کا ای میل  |  Family Email"), key="p_fam_email")
-        fam_phone = st.text_input(tr("خاندان کا واٹس ایپ نمبر  |  Family WhatsApp Phone (with country code)"), key="p_fam_phone")
-        fam2_name = st.text_input(tr("دوسرے خاندان کے رابطے کا نام  |  Second Family Contact Name (escalation)"), key="p_fam2_name")
-        fam2_email = st.text_input(tr("دوسرا خاندان ای میل  |  Second Family Email"), key="p_fam2_email")
-        fam2_phone = st.text_input(tr("دوسرا خاندان واٹس ایپ نمبر  |  Second Family WhatsApp Phone"), key="p_fam2_phone")
+        fam_email = st.text_input(tr("ای میل  |  Email *"), key="p_fam_email")
+        fam_phone = st.text_input(tr("موبائل نمبر (واٹس ایپ)  |  Cell Number (WhatsApp) *"), key="p_fam_phone")
+        age, gender, conditions, phone, fam_name = 65, "", "", "", ""
+        fam2_name = fam2_email = fam2_phone = ""
         if st.form_submit_button(tr("محفوظ کریں  |  Save Patient")):
             try:
                 pid = db.add_patient(con, name, age, gender, conditions, phone, fam_name, fam_email,

@@ -135,7 +135,9 @@ def add_patient(con,name,age,gender="",conditions="",phone="",family_name="",fam
     name=(name or "").strip()
     if not name: raise ValueError("Patient name is required.")
     if not (family_email or "").strip() or "@" not in family_email:
-        raise ValueError("Family email is required — alerts are sent there.")
+        raise ValueError("Email is required — alerts are sent there.")
+    if not (family_phone or "").strip():
+        raise ValueError("Cell number is required — WhatsApp alerts are sent there.")
     if not (1 <= int(age) <= 120): raise ValueError("Age must be between 1 and 120.")
     _check_duplicate_contact(con,{"phone":phone,"family_email":family_email,"family_phone":family_phone,"family2_email":family2_email,"family2_phone":family2_phone})
     cur=con.execute("""INSERT INTO patients(name,age,gender,conditions,phone,family_name,family_email,family_phone,family2_name,family2_email,family2_phone)
@@ -427,7 +429,7 @@ def load_demo_data(con):
     existing=con.execute("SELECT id FROM patients WHERE name='Demo Patient'").fetchone()
     if existing: pid=existing["id"]
     else:
-        pid=add_patient(con,"Demo Patient",65,"","Demo conditions (sample only)","","Demo Family","demo-family@example.com","","Demo Family 2","demo-family2@example.com","")
+        pid=add_patient(con,"Demo Patient",65,"","Demo conditions (sample only)","","Demo Family","demo-family@example.com","923000000000","Demo Family 2","demo-family2@example.com","")
         add_medicine_with_schedule(con,pid,{"name":"Paracetamol","strength":"500 mg","dosage":"1 tablet","frequency":"Twice daily","timing":"After meals","instructions":"Subah aur raat khane ke baad","quantity":20,"duration_days":5,"follow_up_after_days":2},["08:00","20:00"])
         add_medicine_with_schedule(con,pid,{"name":"Cetirizine","strength":"10 mg","dosage":"1 tablet","frequency":"Once daily","timing":"At night","instructions":"Raat ko sone se pehle","quantity":2,"duration_days":5},["22:00"])
     # Demo-only refresh so judges always see refill + follow-up examples.

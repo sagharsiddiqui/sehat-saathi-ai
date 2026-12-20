@@ -15,7 +15,7 @@ def con(tmp_path):
 
 _pcount=itertools.count(1)
 def patient(con,name="Ali",**kw):
-    kw.setdefault("family_email",f"patient{next(_pcount)}@example.com")
+    n=next(_pcount); kw.setdefault("family_email",f"patient{n}@example.com"); kw.setdefault("family_phone",f"9230000000{n:02d}")
     return db.add_patient(con,name,65,**kw)
 
 def run_app(tmp_path,monkeypatch):
@@ -118,7 +118,7 @@ def test_adherence_due_only_and_csv_safe(con):
 
 # AppTest C1/C3/H1/H3/XSS/safety/emergency honesty
 def test_app_edit_patient_loads_selected(tmp_path,monkeypatch):
-    c=db.init_db(str(tmp_path/"app.db")); a=db.add_patient(c,"First",60,family_email="first@example.com"); b=db.add_patient(c,"Second",70,family_email="second@example.com"); c.close()
+    c=db.init_db(str(tmp_path/"app.db")); a=db.add_patient(c,"First",60,family_email="first@example.com",family_phone="923003333333"); b=db.add_patient(c,"Second",70,family_email="second@example.com",family_phone="923004444444"); c.close()
     at=run_app(tmp_path,monkeypatch)
     [x for x in at.selectbox if x.key=="edit_pid"][0].set_value(b).run()
     assert [x for x in at.text_input if x.key==f"edit_name_{b}"][0].value=="Second"
@@ -126,7 +126,7 @@ def test_app_edit_patient_loads_selected(tmp_path,monkeypatch):
 
 def test_app_edit_family_contacts(tmp_path,monkeypatch):
     c=db.init_db(str(tmp_path/"app.db"))
-    pid=db.add_patient(c,"Contact Patient",65,family_email="old@example.com",family_phone="923001111111"); c.close()
+    pid=db.add_patient(c,"Contact Patient",65,family_email="old@example.com",family_phone="923007777777"); c.close()
     at=run_app(tmp_path,monkeypatch)
     assert [x for x in at.text_input if x.key==f"edit_fam_email_{pid}"][0].value=="old@example.com"
     [x for x in at.text_input if x.key==f"edit_fam_email_{pid}"][0].set_value("new@example.com")
@@ -141,6 +141,7 @@ def test_app_add_form_clears_and_demo_delete_protected(tmp_path,monkeypatch):
     at=run_app(tmp_path,monkeypatch)
     [x for x in at.text_input if x.key=="p_name"][0].set_value("New Patient")
     [x for x in at.text_input if x.key=="p_fam_email"][0].set_value("newpatient@example.com")
+    [x for x in at.text_input if x.key=="p_fam_phone"][0].set_value("923008888888")
     [b for b in at.button if "Save Patient" in b.label][0].click().run()
     assert [x for x in at.text_input if x.key=="p_name"][0].value in ("",None)
     [b for b in at.button if b.key=="demo_mode_btn"][0].click().run()
@@ -168,7 +169,7 @@ def test_app_future_and_resolved_buttons_disabled(tmp_path,monkeypatch):
     assert [b for b in at.button if b.key==f"skipped_{first['id']}"][0].disabled
 
 def test_app_xss_escaped_patient_mode(tmp_path,monkeypatch):
-    c=db.init_db(str(tmp_path/"app.db")); db.add_patient(c,"<img src=x onerror=alert(1)>",65,family_email="xss@example.com"); c.close()
+    c=db.init_db(str(tmp_path/"app.db")); db.add_patient(c,"<img src=x onerror=alert(1)>",65,family_email="xss@example.com",family_phone="923005555555"); c.close()
     at=run_app(tmp_path,monkeypatch); at.button(key="mode_patient_btn").click().run()
     text=all_text(at); assert "&lt;" in text and "<img src=x" not in text
 
@@ -178,6 +179,7 @@ def test_app_safety_count_and_no_none(tmp_path,monkeypatch):
     # fresh patient so sample meds are not duplicates
     [x for x in at.text_input if x.key=="p_name"][0].set_value("Fresh")
     [x for x in at.text_input if x.key=="p_fam_email"][0].set_value("fresh@example.com")
+    [x for x in at.text_input if x.key=="p_fam_phone"][0].set_value("923009999999")
     [b for b in at.button if "Save Patient" in b.label][0].click().run()
     c=db.init_db(str(tmp_path/"app.db")); fresh=[p for p in db.list_patients(c) if p["name"]=="Fresh"][0]; c.close()
     [x for x in at.selectbox if x.key=="rx_pid"][0].set_value(fresh["id"]).run()
@@ -187,7 +189,8 @@ def test_app_safety_count_and_no_none(tmp_path,monkeypatch):
     assert "\nNone\n" not in text and not [m for m in at.markdown if str(m.value).strip()=="None"]
 
 def test_app_emergency_honest_no_whatsapp(tmp_path,monkeypatch):
-    c=db.init_db(str(tmp_path/"app.db")); pid=db.add_patient(c,"No Phone",65,family_email="nophone@example.com")
+    c=db.init_db(str(tmp_path/"app.db")); pid=db.add_patient(c,"No Phone",65,family_email="nophone@example.com",family_phone="923006666666")
+    c.execute("UPDATE patients SET family_phone='' WHERE id=?",(pid,)); c.commit()
     db.add_medicine_with_schedule(c,pid,{"name":"A"},["08:00"]); c.close()
     at=run_app(tmp_path,monkeypatch); at.button(key="mode_patient_btn").click().run()
     [b for b in at.button if b.key==f"emergency_{pid}"][0].click().run()
