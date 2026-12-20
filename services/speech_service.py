@@ -225,17 +225,17 @@ def urdu_tts(text):
     try:
         audio = _edge_tts(text)
         if audio:
-            return audio, "🔊 خواتین کی اردو آواز (Uzma) — Female Urdu voice (ur-PK-UzmaNeural)."
+            return audio, "🔊 خواتین کی اردو آواز  |  Uzma — Female Urdu voice (ur-PK-UzmaNeural)."
         raise RuntimeError("empty audio")
     except Exception:
         try:
             from gtts import gTTS
             buf = io.BytesIO()
             gTTS(text=text, lang="ur", slow=True).write_to_fp(buf)
-            return buf.getvalue(), ("🔊 اردو آواز تیار ہے (gTTS) — نوٹ: اس میں آواز کا انتخاب نہیں ہوتا۔ "
+            return buf.getvalue(), ("🔊 اردو آواز تیار ہے  |  gTTS — نوٹ: اس میں آواز کا انتخاب نہیں ہوتا۔ "
                                      "Urdu voice via gTTS fallback; female voice service unavailable right now.")
         except Exception:
-            return None, "⚠️ آواز نہیں بن سکی۔ براہ کرم اسکرین پر لکھا پیغام پڑھیں۔ (Voice could not be generated; read the text card.)"
+            return None, "⚠️ آواز نہیں بن سکی۔ براہ کرم اسکرین پر لکھا پیغام پڑھیں۔\n\nVoice could not be generated; read the text card."
 
 
 def spoken_time_urdu(reminder_time):

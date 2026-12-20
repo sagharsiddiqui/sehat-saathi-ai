@@ -101,7 +101,7 @@ def csv_safe_value(v):
     return ("'"+str(v)) if isinstance(v,str) and v[:1] in ("=","+","-","@") else v
 def missed_reason_label(code):
     for c,ur,en in MISSED_REASONS:
-        if c==code: return f"{ur} ({en})"
+        if c==code: return f"{ur}  |  {en}"
     return code or "—"
 
 def _migrate(con):
@@ -161,12 +161,12 @@ def get_patient(con,pid): return con.execute("SELECT * FROM patients WHERE id=?"
 def add_medicine_with_schedule(con,patient_id,med,reminder_times,grace_minutes=30,verified_by="Caregiver"):
     name=str(med.get("name") or "").strip()
     if not name:
-        raise ValueError("دوا کا نام لازمی ہے۔ (Medicine name is required — empty name cannot be saved.)")
+        raise ValueError("دوا کا نام لازمی ہے۔\n\nMedicine name is required — empty name cannot be saved.")
     times=[validate_reminder_time(t) for t in (reminder_times or []) if str(t).strip()]
     if not times:
-        raise ValueError("کم از کم ایک یاد دہانی کا وقت لازمی ہے۔ (At least one reminder time is required.)")
+        raise ValueError("کم از کم ایک یاد دہانی کا وقت لازمی ہے۔\n\nAt least one reminder time is required.")
     if len(set(times))!=len(times):
-        raise ValueError("ایک ہی وقت دو بار لکھا گیا ہے۔ (Duplicate reminder time given.)")
+        raise ValueError("ایک ہی وقت دو بار لکھا گیا ہے۔\n\nDuplicate reminder time given.")
     dup=find_duplicate_medicine(con,patient_id,name,med.get("strength",""))
     if dup:
         raise ValueError(
@@ -345,7 +345,7 @@ def record_refill_alerts(con,on_date=None):
           WHERE s.medicine_id=? AND d.dose_date=? ORDER BY d.scheduled_at LIMIT 1""",
           (item["medicine_id"],today)).fetchone()
         if not dose: continue
-        row,was_created=record_alert(con,dose["id"],9,"Refill Warning — دوا ختم ہونے والی ہے",
+        row,was_created=record_alert(con,dose["id"],9,"دوا ختم ہونے والی ہے  |  Refill Warning",
             item["family_name"] or item["family_email"] or "Family",f"refill_{today}",
             refill_message(item))
         if was_created: created.append(row)
@@ -408,7 +408,7 @@ def create_emergency_alert(con,patient_id):
     if not dose:
         audit(con,"emergency_no_dose",msg); return None,None,msg
     stamp=now_pkt().strftime("%Y%m%d%H%M%S%f")
-    row,created=record_alert(con,dose["id"],10,"Emergency — مدد چاہیے",
+    row,created=record_alert(con,dose["id"],10,"مدد چاہیے  |  Emergency",
         patient["family_name"] or patient["family_phone"] or "Family",
         f"emergency_{stamp}",msg)
     audit(con,"emergency_alert",msg)
