@@ -522,9 +522,7 @@ with tabs[0]:
     if unack:
         st.subheader(tr("🔴 خاندان کے الرٹ  |  Family Alerts"))
         for a in unack:
-            st.error(f"🔴 {a['patient_name']} کی {a['medicine_name']} کی خوراک کنفرم نہیں ہوئی۔\n\n"
-                     f"{a['patient_name']} — {a['medicine_name']} dose not confirmed. "
-                     f"Alert level {a['level']} · {format_pkt(a['sent_at'])}")
+            st.markdown(f'<div style="background:linear-gradient(135deg,#ffebee,#ffcdd2);border:2px solid #c62828;border-radius:16px;padding:1rem 1.2rem;margin:0.6rem 0;box-shadow:0 4px 14px rgba(198,40,40,.25)"><b style="font-size:1.25rem;color:#b71c1c">🔴 {esc(a["patient_name"])} — {esc(a["medicine_name"])}</b><br><span>{tr("خوراک کنفرم نہیں ہوئی  |  Dose not confirmed")} · Level {a["level"]} · {format_pkt(a["sent_at"])}</span></div>', unsafe_allow_html=True)
 
 # ---------- Patients ----------
 with tabs[1]:
