@@ -67,6 +67,12 @@ def csv_safe(df):
         out[col]=out[col].map(db.csv_safe_value)
     return out
 
+def dose_is_due(d):
+    try:
+        return datetime.fromisoformat(str(d["scheduled_at"]).replace(" ","T")) <= db.now_pkt().replace(tzinfo=None)
+    except Exception:
+        return True
+
 def whatsapp_smart_button(phone, message, label="WhatsApp par family ko bhejein"):
     """ONE WhatsApp button only: opens the WhatsApp app directly; if the app
     does not take over in ~1.8s (not installed), opens WhatsApp Web in a new
