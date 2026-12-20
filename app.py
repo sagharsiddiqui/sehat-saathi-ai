@@ -168,7 +168,7 @@ with st.sidebar:
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
     st.divider()
     st.header(tr("موڈ منتخب کریں  |  Choose Mode"))
-    app_mode = st.radio(tr("موڈ  |  Mode"), [MODE_CAREGIVER, MODE_PATIENT], key="app_mode", format_func=tr,
+    app_mode = st.radio(tr("موڈ  |  Mode"), [MODE_CAREGIVER, MODE_PATIENT], index=0, key="app_mode", format_func=tr,
                         label_visibility="collapsed")
     st.caption("مریض موڈ بزرگ مریض کے لیے سادہ اسکرین ہے۔\n\n"
                "Patient Mode is a simple screen for elderly patients. Caregiver Mode has all tabs and settings.")
