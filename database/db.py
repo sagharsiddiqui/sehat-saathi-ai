@@ -404,8 +404,20 @@ def create_emergency_alert(con,patient_id):
       CASE WHEN d.dose_date=? THEN 0 ELSE 1 END,
       CASE WHEN d.status IN ('Unconfirmed','Snoozed','Missed / Alerted') THEN 0 ELSE 1 END,
       d.scheduled_at LIMIT 1""",(patient_id,today_pkt().isoformat())).fetchone()
-    msg=(f"🚨 مدد چاہیے: {patient['name']} نے مدد کا بٹن دبایا ہے۔ براہ کرم فوراً رابطہ کریں۔\n"
-         f"Emergency: {patient['name']} pressed the help button. Please contact them now.")
+    _t=now_pkt().strftime("%d %b %Y, %I:%M %p PKT")
+    msg=(f"*🚨 ہنگامی الرٹ — مدد چاہیے*\n"
+         f"━━━━━━━━━━━━━━\n"
+         f"*مریض:* {patient['name']}\n"
+         f"*وقت:* {_t}\n"
+         f"*صورتحال:* مریض نے مدد کا بٹن دبایا ہے۔\n"
+         f"*کارروائی:* براہ کرم فوراً رابطہ کریں۔\n"
+         f"━━━━━━━━━━━━━━\n"
+         f"*EMERGENCY ALERT — Help Needed*\n"
+         f"*Patient:* {patient['name']}\n"
+         f"*Time:* {_t}\n"
+         f"*Situation:* The patient pressed the help button.\n"
+         f"*Action:* Please contact them immediately.\n"
+         f"— صحت ساتھی\n— Sehat Saathi AI")
     recent=con.execute("""SELECT a.* FROM alerts a JOIN doses d ON d.id=a.dose_id
       JOIN schedules s ON s.id=d.schedule_id JOIN medicines m ON m.id=s.medicine_id
       WHERE m.patient_id=? AND a.level=10 AND a.sent_at>=? ORDER BY a.id DESC LIMIT 1""",
