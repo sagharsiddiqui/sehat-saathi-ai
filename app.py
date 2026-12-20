@@ -134,6 +134,14 @@ coord = Coordinator(st.session_state)
 # ---------- Mode switch: Patient (elderly) vs Caregiver ----------
 MODE_PATIENT = "👵 مریض موڈ  |  Patient Mode"
 MODE_CAREGIVER = "🧑‍⚕️ نگہداشت موڈ  |  Caregiver Mode"
+def trm(text):
+    """Bilingual message 'Urdu\n\nEnglish' -> chosen language paragraph."""
+    lang=st.session_state.get("ui_lang","both")
+    if lang=="both" or not isinstance(text,str) or "\n\n" not in text: return text
+    parts=text.split("\n\n")
+    if lang=="urdu": return parts[0]
+    return parts[-1] if len(parts)>1 else text
+
 def tr(text):
     """Language toggle: 'Urdu | English' label -> chosen language only."""
     lang=st.session_state.get("ui_lang","both")
@@ -148,7 +156,7 @@ with st.sidebar:
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
     st.divider()
     st.header(tr("موڈ منتخب کریں  |  Choose Mode"))
-    app_mode = st.radio(tr("موڈ  |  Mode"), [MODE_CAREGIVER, MODE_PATIENT], key="app_mode",
+    app_mode = st.radio(tr("موڈ  |  Mode"), [MODE_CAREGIVER, MODE_PATIENT], key="app_mode", format_func=tr,
                         label_visibility="collapsed")
     st.caption("مریض موڈ بزرگ مریض کے لیے سادہ اسکرین ہے۔\n\n"
                "Patient Mode is a simple screen for elderly patients. Caregiver Mode has all tabs and settings.")
@@ -177,9 +185,12 @@ with st.sidebar:
         st.caption("⚠️ Honest limitation: reminders/alerts need this app or the alert worker running. "
                    "Streamlit-only deployment cannot alert while it sleeps. Production fix: cloud DB + scheduled worker (see README).")
 
-st.title("💊 Sehat Saathi AI — صحت ساتھی")
-st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
-st.caption("Verified schedule · Urdu voice · Voice confirmation · Family alert")
+_lang=st.session_state.get("ui_lang","both")
+st.title("💊 صحت ساتھی" if _lang=="urdu" else "💊 Sehat Saathi AI" if _lang=="english" else "💊 Sehat Saathi AI — صحت ساتھی")
+if _lang!="english":
+    st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
+if _lang!="urdu":
+    st.caption("Verified schedule · Urdu voice · Voice confirmation · Family alert")
 st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔\n\n"
            "Demo version — use demo/fake data only, do not enter real patient data.")
 st.info("Safety: AI extracts prescription text but does not prescribe or choose doses. "
