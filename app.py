@@ -343,7 +343,8 @@ def render_patient_mode():
             st.markdown(f'<div class="{card_class}"><div class="patient-status">{heading} · {food}</div>'+_row(medicine_name_urdu(d["medicine_name"]),d["medicine_name"],True)+_row(strength,d["strength"] or "")+_row(dose_line,d["dosage"] or "")+_row(when,d["reminder_time"])+f'<div class="patient-status">{_patient_status_urdu(d["status"])}</div></div>', unsafe_allow_html=True)
         else:
             st.markdown(
-            f'<div class="{card_class}" style="{chr(39)+chr(39)}">'
+            f'<div class="{card_class}" style="{"direction:ltr;text-align:left" if _lang_now=="english" else ""}">'
+            f'<div class="patient-status">{heading} · {food}</div>'
             f'<div class="patient-med">{esc(med_urdu)}</div>'
             + (f'<div class="patient-line">{esc(strength)}</div>' if strength else "")
             + (f'<div class="patient-line">{esc(dose_line)}</div>' if dose_line else "")
