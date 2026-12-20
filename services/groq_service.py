@@ -27,11 +27,17 @@ def extract_prescription(file_bytes, filename, api_key=None):
     b64=base64.b64encode(file_bytes).decode()
     prompt=("Extract prescription medicines. Return ONLY JSON: {\"patient_name\":str,\"medicines\":[{\"name\":str,\"strength\":str,"
       "\"dosage\":str,\"frequency\":str,\"timing\":str,\"instructions\":str,\"confidence\":0-1,\"needs_review\":bool,\"reminder_times\":\"HH:MM, HH:MM\"}]}. "
+      "Pakistani prescription abbreviations: AC=before meals, DC/PC=after meals, HS=at bedtime, "
+      "OD=once daily, BD/BID=twice daily, TD/TID=three times daily, QD/QID=four times daily, "
+      "SOS=only when needed (no fixed reminder_times, needs_review true), STAT=immediately once. "
+      "Map frequency/timing/instructions from these abbreviations and set reminder_times accordingly "
+      "(OD 08:00; BD 08:00,20:00; TD 08:00,14:00,20:00; QD 06:00,12:00,18:00,22:00; HS 22:00). "
+      "If the image has no medicine names, return an empty medicines list. "
       "Do not invent unclear fields; set needs_review true and confidence low.")
     try:
         r=requests.post("https://api.groq.com/openai/v1/chat/completions",
           headers={"Authorization":f"Bearer {api_key}","Content-Type":"application/json"},
-          json={"model":os.environ.get("GROQ_VISION_MODEL","meta-llama/llama-4-scout-17b-16e-instruct"),
+          json={"model":os.environ.get("GROQ_VISION_MODEL","qwen/qwen3.8-27b"),
                 "messages":[{"role":"user","content":[{"type":"text","text":prompt},
                 {"type":"image_url","image_url":{"url":f"data:{mime};base64,{b64}"}}]}],
                 "temperature":0},timeout=60)
