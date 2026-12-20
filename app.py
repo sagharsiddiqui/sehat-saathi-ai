@@ -416,7 +416,7 @@ def render_patient_mode():
             if st.session_state.get("last_voice_transcript"):
                 urdu(f"آخری آواز: {st.session_state['last_voice_transcript']}")
             audio_in = st.audio_input("بولیں  |  Record your voice", key=f"patient_voice_input_{d['id']}")
-            if st.button(tr("آواز سمجھیں  |  Confirm by Voice"), key=f"patient_voice_confirm_{d['id']}"):
+            if st.button(tr("🎙️ آواز سمجھیں  |  Confirm by Voice"), key=f"patient_voice_confirm_{d['id']}"):
                 if audio_in is None:
                     st.warning("پہلے آواز ریکارڈ کریں، یا اوپر والا بٹن دبائیں۔ "
                                "(Record first, or use the button above.)")
@@ -573,7 +573,7 @@ with tabs[1]:
         new_fam2_name = st.text_input(tr("Edit Second Family Contact Name  |  escalation"), value=p["family2_name"] or "", key=f"edit_fam2_name_{pid_sel}")
         new_fam2_email = st.text_input("Edit Second Family Email", value=p["family2_email"] or "", key=f"edit_fam2_email_{pid_sel}")
         new_fam2_phone = st.text_input("Edit Second Family WhatsApp Phone", value=p["family2_phone"] or "", key=f"edit_fam2_phone_{pid_sel}")
-        if st.button(tr("تبدیلیاں محفوظ کریں  |  Save Changes"), key="edit_save"):
+        if st.button(tr("💾 تبدیلیاں محفوظ کریں  |  Save Changes"), key="edit_save"):
             try:
                 db.update_patient(con, pid_sel, name=new_name, age=new_age, gender=new_gender,
                                   conditions=new_conditions, phone=new_phone, family_name=new_fam_name,
@@ -587,7 +587,7 @@ with tabs[1]:
         if is_demo:
             st.caption("ڈیمو مریض حذف نہیں ہوتا — ڈیمو دوبارہ لوڈ کرنے سے ری سیٹ ہو جاتا ہے۔\n\nDemo Patient is protected from deletion; reloading Demo Mode resets it.")
         confirm_del = st.checkbox(tr("میں اس مریض اور اس کا ڈیٹا حذف کرنے کی تصدیق کرتا ہوں  |  I confirm deleting this patient and their data"), key=f"confirm_delete_patient_{pid_sel}")
-        if st.button(tr("مریض حذف کریں  |  Delete Patient"), key="delete_patient_btn", disabled=is_demo):
+        if st.button(tr("🗑️ مریض حذف کریں  |  Delete Patient"), key="delete_patient_btn", disabled=is_demo):
             if confirm_del:
                 db.delete_patient(con, pid_sel)
                 st.session_state.pop(f"confirm_delete_patient_{pid_sel}", None)
@@ -670,7 +670,7 @@ with tabs[2]:
                 st.caption(urdu_instruction(e))
                 edited.append(e)
             verified = st.checkbox("Caregiver verification: I checked every medicine, dose and time above", key="rx_verified")
-            if st.button(tr("تصدیق شدہ دوائیں محفوظ کریں  |  Save Verified Medicines"), key="save_meds_btn", disabled=not meds):
+            if st.button(tr("✅ تصدیق شدہ دوائیں محفوظ کریں  |  Save Verified Medicines"), key="save_meds_btn", disabled=not meds):
                 if mismatch and not override:
                     st.error("Name mismatch hai — caregiver override tick karein ya sahi patient select karein.")
                 elif not verified:
@@ -740,7 +740,7 @@ with tabs[3]:
                            format_func=lambda i: f"{sched_by_id[i]['patient_name']} — {sched_by_id[i]['medicine_name']} {sched_by_id[i]['strength'] or ''} · {sched_by_id[i]['reminder_time']}",
                            key="deactivate_sid")
         confirm = st.checkbox("I confirm deactivating this schedule", key=f"confirm_deactivate_{sid}")
-        if st.button("Deactivate Schedule", key="deactivate_btn"):
+        if st.button("⏸️ Deactivate Schedule", key="deactivate_btn"):
             if confirm:
                 db.deactivate_schedule(con, sid)
                 st.session_state.pop(f"confirm_deactivate_{sid}", None)
@@ -757,7 +757,7 @@ with tabs[3]:
         rid = st.selectbox("Choose an inactive schedule", [x["id"] for x in inactive],
                            format_func=lambda i: f"{inactive_by_id[i]['patient_name']} — {inactive_by_id[i]['medicine_name']} {inactive_by_id[i]['strength'] or ''} · {inactive_by_id[i]['reminder_time']}",
                            key="reactivate_sid")
-        if st.button("Reactivate Schedule", key="reactivate_btn"):
+        if st.button("▶️ Reactivate Schedule", key="reactivate_btn"):
             db.reactivate_schedule(con, rid); st.success("Schedule reactivated."); st.rerun()
 
 # ---------- Dose Tracking ----------
@@ -815,7 +815,7 @@ with tabs[4]:
                            format_func=lambda i: f"{voice_by_id[i]['patient_name']} — {voice_by_id[i]['medicine_name']} {voice_by_id[i]['strength'] or ''} · {voice_by_id[i]['reminder_time']}",
                            key="voice_dose_id")
         audio_in = st.audio_input("بولیں: «میں نے دوا لے لی»  |  Record your voice", key="voice_input")
-        if st.button(tr("آواز سمجھیں اور تصدیق کریں  |  Transcribe & Confirm"), key="transcribe_btn"):
+        if st.button(tr("🎙️ آواز سمجھیں اور تصدیق کریں  |  Transcribe & Confirm"), key="transcribe_btn"):
             if audio_in is None:
                 st.warning("Pehle voice record karein, ya demo simulation use karein.")
             else:
@@ -850,7 +850,7 @@ with tabs[5]:
     st.divider()
     st.subheader(tr("✉️ ای میل سیٹ اپ ٹیسٹ  |  Email Setup Test"))
     test_email = st.text_input(tr("ٹیسٹ ای میل  |  Test Email Address"), key="test_email_addr")
-    if st.button(tr("ٹیسٹ ای میل بھیجیں  |  Send Test Email"), key="send_test_email_btn"):
+    if st.button(tr("✉️ ٹیسٹ ای میل بھیجیں  |  Send Test Email"), key="send_test_email_btn"):
         if not test_email or "@" not in test_email:
             st.error("Sahi email likhein.\n\nPlease enter a valid email address.")
         else:
