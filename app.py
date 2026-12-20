@@ -277,6 +277,8 @@ def render_emergency_button(patient):
     if done and done.get("patient_id") == patient["id"]:
         if done.get("logged") and done.get("link"):
             urdu("✅ مدد کا الرٹ ریکارڈ ہو گیا ہے۔ آرام سے بیٹھیں۔", big=True)
+            if done.get("emailed"):
+                urdu("✉️ گھر والوں کو ای میل بھیج دی گئی ہے۔", big=True)
             st.caption("Emergency alert recorded" + (" and emailed to family automatically." if done.get("emailed") else ".") + " WhatsApp below is click-to-send only.")
             whatsapp_smart_button(done.get("phone"), done.get("msg",""),
                                   "خاندان کو WhatsApp پر فوراً بھیجیں  |  Send to family on WhatsApp now")
