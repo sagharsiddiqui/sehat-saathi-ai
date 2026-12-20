@@ -68,31 +68,16 @@ def csv_safe(df):
     return out
 
 def whatsapp_smart_button(phone, message, label="WhatsApp par family ko bhejein"):
-    """App-first WhatsApp button: tries the WhatsApp app directly; if the app
-    does not take over within ~1.8s (not installed), opens WhatsApp Web.
-    No app/web chooser prompt."""
+    """App-first WhatsApp button: main button opens the WhatsApp app directly
+    (whatsapp:// deep link, no app/web chooser); small fallback link opens
+    WhatsApp Web for devices without the app."""
     app_link = whatsapp_app_link(phone, message)
     web_link = whatsapp_web_link(phone, message)
     if not app_link:
         return False
-    import streamlit.components.v1 as components
-    components.html(f"""
-    <button id="wa-btn" style="background:#128C4B;color:#fff;border:none;border-radius:10px;
-      padding:12px 20px;font-size:17px;font-weight:700;cursor:pointer;width:100%">
-      {html.escape(label)}</button>
-    <script>
-    document.getElementById('wa-btn').addEventListener('click', function() {{
-      var start = Date.now();
-      window.top.location.href = {app_link!r};
-      setTimeout(function() {{
-        if (!document.hidden && Date.now() - start < 3000) {{
-          window.open({web_link!r}, '_blank');
-        }}
-      }}, 1800);
-    }});
-    </script>""", height=58)
+    st.link_button(label, app_link, use_container_width=True)
+    st.caption(f"App na khule to [WhatsApp Web par bhejein]({web_link})")
     return True
-
 def dose_is_due(d,now=None):
     now=now or db.now_pkt()
     try: return datetime.fromisoformat(d["scheduled_at"])<=now
