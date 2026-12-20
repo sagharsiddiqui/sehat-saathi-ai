@@ -108,7 +108,7 @@ def extract_prescription(file_bytes, filename, api_key=None):
           "For any word you cannot read clearly write [unclear]. "
           "Do NOT guess medicine names. Do NOT add anything not visible. "
           "Return ONLY JSON: {\"lines\":[str],\"patient_name_as_written\":str}")
-        t=_parse_json(_vision_call(t_prompt,mime,b64,api_key))
+        t=_parse_json(_vision_call_retry(t_prompt,mime,b64,api_key))
         lines=[str(x) for x in t.get("lines",[])]
         transcript="\n".join(lines)
         # PASS 2: structure strictly from transcription
@@ -123,7 +123,7 @@ def extract_prescription(file_bytes, filename, api_key=None):
           "Return ONLY JSON: {\"patient_name\":str,\"medicines\":[{\"name\":str,\"strength\":str,\"dosage\":str,"
           "\"frequency\":str,\"timing\":str,\"instructions\":str,\"confidence\":0-1,\"needs_review\":bool,"
           "\"reminder_times\":\"HH:MM, HH:MM\",\"evidence\":\"exact transcription line\"}]}")
-        data=_parse_json(_vision_call(s_prompt,mime,b64,api_key))
+        data=_parse_json(_vision_call_retry(s_prompt,mime,b64,api_key))
         # GROUNDING CHECK: drop medicines whose name is not in transcription
         low=transcript.lower(); kept=[]; dropped=[]
         for med in data.get("medicines",[]):
