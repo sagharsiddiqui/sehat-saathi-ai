@@ -205,8 +205,7 @@ with st.sidebar:
 # ---------- Sidebar: agent activity + demo (caregiver only) ----------
 with st.sidebar:
     if app_mode == MODE_PATIENT:
-        st.caption("نگہداشت کے لیے اوپر سے نگہداشت موڈ منتخب کریں۔ "
-                   "(Switch to Caregiver Mode above for settings.)")
+        st.caption(tr("نگہداشت کے لیے اوپر سے نگہداشت موڈ منتخب کریں۔  |  Switch to Caregiver Mode above for settings."))
     else:
         st.header(tr("🤖 ایجنٹ سرگرمی  |  Live Agent Activity"))
         activity = st.session_state.get("agent_activity", [])
@@ -247,12 +246,15 @@ email_config = {k: secret(k) for k in ("SMTP_HOST", "SMTP_PORT", "SMTP_USER", "S
 
 # ---------- Patient Mode: simple elderly screen ----------
 def _patient_status_urdu(status):
+    if st.session_state.get("ui_lang")=="english":
+        return {"Taken": "✅ Taken", "Skipped": "Not taken", "Snoozed": "⏰ Pending",
+                "Unconfirmed": "⏰ Pending", "Missed / Alerted": "⚠️ Overdue — pending"}.get(status, "⏰ Pending")
     return {"Taken": "✅ لے لی", "Skipped": "نہیں لی", "Snoozed": "⏰ باقی ہے",
             "Unconfirmed": "⏰ باقی ہے", "Missed / Alerted": "⚠️ وقت گزر گیا — باقی ہے"}.get(status, "⏰ باقی ہے")
 
 def render_emergency_button(patient):
     st.markdown('<div class="emergency-box"><div class="patient-line">'
-                'اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔</div></div>',
+                tr('اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔  |  If you feel unwell or need help, press this button.')+'</div></div>',
                 unsafe_allow_html=True)
     if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}",
                  type="primary", use_container_width=True):
@@ -392,7 +394,7 @@ def render_patient_mode():
                     st.rerun()
         if is_next:
             st.divider()
-            urdu("🎙️ بول کر بھی بتا سکتے ہیں: «میں نے دوا لے لی»")
+            urdu("🎙️ بول کر بھی بتا سکتے ہیں  |  You can also say: I took my medicine")
             if st.session_state.get("last_voice_transcript"):
                 urdu(f"آخری آواز: {st.session_state['last_voice_transcript']}")
             audio_in = st.audio_input("بولیں  |  Record your voice", key=f"patient_voice_input_{d['id']}")
@@ -420,8 +422,7 @@ def render_patient_mode():
 
 if app_mode == MODE_PATIENT:
     render_patient_mode()
-    st.caption("دوا کا فیصلہ ڈاکٹر اور نگہداشت کرنے والا کرتا ہے۔ "
-               "(AI does not decide doses.)")
+    st.caption(tr("دوا کا فیصلہ ڈاکٹر اور نگہداشت کرنے والا کرتا ہے۔  |  AI does not decide doses."))
     st.stop()
 
 def simulate_missed():
