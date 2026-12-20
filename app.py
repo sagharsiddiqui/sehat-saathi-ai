@@ -255,7 +255,7 @@ def render_emergency_button(patient):
     st.markdown('<div class="emergency-box"><div class="patient-line">'
                 + trm('اگر طبیعت خراب ہو یا مدد چاہیے تو یہ بٹن دبائیں۔\n\nIf you feel unwell or need help, press this button.')+'</div></div>',
                 unsafe_allow_html=True)
-    if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}", type="primary",
+    if st.button(tr("🚨 مدد چاہیے  |  Emergency Help"), key=f"emergency_{patient['id']}",
                  type="primary", use_container_width=True):
         row, dose, msg = db.create_emergency_alert(con, patient["id"])
         # Emergency: email family automatically — patient may not be able to tap WhatsApp.
