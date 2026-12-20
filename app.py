@@ -279,6 +279,12 @@ def render_emergency_button(patient):
             urdu("✅ مدد کا الرٹ ریکارڈ ہو گیا ہے۔ آرام سے بیٹھیں۔", big=True)
             if done.get("emailed"):
                 urdu("✉️ گھر والوں کو ای میل بھیج دی گئی ہے۔", big=True)
+                try:
+                    from services.speech_service import urdu_tts as _utts
+                    _audio,_note=_utts("گھر والوں کو ای میل بھیج دی گئی ہے۔ آرام سے بیٹھیں، مدد آ رہی ہے۔")
+                    if _audio: st.audio(_audio, format="audio/mp3", autoplay=True)
+                except Exception:
+                    pass
             st.caption("Emergency alert recorded" + (" and emailed to family automatically." if done.get("emailed") else ".") + " WhatsApp below is click-to-send only.")
             whatsapp_smart_button(done.get("phone"), done.get("msg",""),
                                   "خاندان کو WhatsApp پر فوراً بھیجیں  |  Send to family on WhatsApp now")
