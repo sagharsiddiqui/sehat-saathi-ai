@@ -48,6 +48,14 @@ def _dose_time(dose):
 def _medicine(dose):
     return f"{dose['medicine_name']} {dose['strength'] or ''}".strip()
 
+APP_URL="https://sehat-saathi-ai-pak.streamlit.app/"
+def ack_link(dose):
+    try:
+        did=dose["id"]
+    except Exception:
+        did=""
+    return f"{APP_URL}?ack_dose={did}"
+
 def alert_message(dose):
     """Professional WhatsApp/plain-text alert: Urdu first, English below."""
     when=_dose_time(dose); med=_medicine(dose); patient=dose["patient_name"]
@@ -68,6 +76,7 @@ def alert_message(dose):
         "*Status:* Dose not confirmed yet\n"
         "━━━━━━━━━━━━━━━\n"
         "Please contact the patient now and confirm whether the dose was taken.\n\n"
+        f"✅ الرٹ موصول ہونے کی تصدیق کریں / Confirm you received this alert:\n{ack_link(dose)}\n\n"
         "— صحت ساتھی\n— Sehat Saathi AI"
     )
 
@@ -96,6 +105,9 @@ def alert_email_html(dose):
     </table>
     <p style="margin:14px 0 0;font-size:14px;color:#5b6b7a;line-height:1.6">
       The dose above was not confirmed at its scheduled time. Please contact the patient now and confirm whether it was taken.</p>
+    <p style="margin:18px 0 0;text-align:center">
+      <a href="{ack_link(dose)}" style="display:inline-block;background:#1e7d32;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">✅ الرٹ موصول ہو گیا · I received this alert</a>
+    </p>
   </div>
   <div style="padding:12px 22px;background:#f6f9fb;color:#5b6b7a;font-size:12px">
     صحت ساتھی — یہ خودکار الرٹ ہے، طبی مشورہ نہیں۔<br>Sehat Saathi AI — This is an automated alert, not medical advice.

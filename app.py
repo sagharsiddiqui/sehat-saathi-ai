@@ -125,6 +125,19 @@ def mask_recipient(recipient):
     return recipient
 
 con = db.init_db(os.environ.get("SEHAT_DB_PATH"))
+# Family acknowledgement link from email/WhatsApp alert: ?ack_dose=<id>
+try:
+    _ack_dose = st.query_params.get("ack_dose")
+except Exception:
+    _ack_dose = None
+if _ack_dose:
+    try:
+        _rows = con.execute("SELECT id FROM alerts WHERE dose_id=? AND level>=2 AND acknowledged_at IS NULL", (int(_ack_dose),)).fetchall()
+        for _r in _rows:
+            db.acknowledge_alert(con, _r["id"], by="Family (alert link)")
+        st.session_state["ack_done"] = len(_rows)
+    except Exception:
+        pass
 coord = Coordinator(st.session_state)
 
 # ---------- Open demo (no login) ----------
@@ -203,6 +216,9 @@ if _lang!="english":
     st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
 if _lang!="urdu":
     st.caption("Verified schedule · Urdu voice · Voice confirmation · Family alert")
+if st.session_state.get("ack_done") is not None:
+    st.success("✅ شکریہ! آپ کی تصدیق موصول ہو گئی ہے۔ خاندان کو مزید الرٹ نہیں بھیجا جائے گا۔\n\n"
+               "Thank you! Your acknowledgement was received. No further family alerts will be sent for this dose.")
 st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔\n\n"
            "Demo version — use demo/fake data only, do not enter real patient data.")
 st.info("حفاظت: AI نسخہ پڑھتی ہے لیکن دوا یا خوراک کا فیصلہ نہیں کرتی۔ نگہداشت کرنے والا ہر دوا کی تصدیق کرے۔\n\n"
