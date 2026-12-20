@@ -977,6 +977,8 @@ with tabs[6]:
         st.download_button(tr("تفصیلی رپورٹ ڈاؤن لوڈ کریں  |  Download Dose History CSV"),
                            csv_safe(hdf).to_csv(index=False).encode(),
                            "sehat_saathi_dose_history.csv", "text/csv", key="history_csv_btn")
+        st.download_button(tr("📄 تفصیلی رپورٹ PDF ڈاؤن لوڈ کریں  |  Download Dose History PDF"), make_pdf(hdf,"Sehat Saathi AI - Dose History"),
+                           "sehat_saathi_dose_history.pdf", "application/pdf", key="history_pdf_btn")
 
 st.caption("ہیکاتھون پروٹوٹائپ ہے۔ اے آئی تشخیص یا خوراک کا فیصلہ نہیں کرتی — نگہداشت کرنے والے کی تصدیق ضروری ہے۔\n\n"
            "Hackathon prototype. AI does not diagnose or decide doses — caregiver verification is required.")
