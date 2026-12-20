@@ -134,6 +134,8 @@ def _check_duplicate_contact(con,values,exclude_id=None):
 def add_patient(con,name,age,gender="",conditions="",phone="",family_name="",family_email="",family_phone="",family2_name="",family2_email="",family2_phone=""):
     name=(name or "").strip()
     if not name: raise ValueError("Patient name is required.")
+    if not (family_email or "").strip() or "@" not in family_email:
+        raise ValueError("Family email is required — alerts are sent there.")
     if not (1 <= int(age) <= 120): raise ValueError("Age must be between 1 and 120.")
     _check_duplicate_contact(con,{"phone":phone,"family_email":family_email,"family_phone":family_phone,"family2_email":family2_email,"family2_phone":family2_phone})
     cur=con.execute("""INSERT INTO patients(name,age,gender,conditions,phone,family_name,family_email,family_phone,family2_name,family2_email,family2_phone)

@@ -87,7 +87,7 @@ def test_follow_up_due_logic(con):
 
 
 def test_course_end_follow_up(con):
-    pid = db.add_patient(con, "Course Patient", 60)
+    pid = db.add_patient(con, "Course Patient", 60, family_email="course@example.com")
     db.add_medicine_with_schedule(
         con, pid, {"name": "Augmentin", "strength": "625 mg", "duration_days": 3}, ["08:00"])
     due = db.follow_up_reminders(con, within_days=3)
