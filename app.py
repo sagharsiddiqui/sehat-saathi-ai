@@ -86,12 +86,16 @@ def whatsapp_smart_button(phone, message, label="خاندان کو WhatsApp پر
     web_link = whatsapp_web_link(phone, message)
     if not app_link:
         return False
+    try:
+        label=tr(label)
+    except Exception:
+        pass
     import streamlit.components.v1 as components
     components.html(f"""
     <a id="wa-btn" href="{html.escape(app_link, quote=True)}" target="_top"
        style="display:block;text-align:center;background:#128C4B;color:#ffffff;
        padding:14px 20px;border-radius:10px;font-size:18px;font-weight:700;
-       text-decoration:none;font-family:sans-serif">{html.escape(label)}</a>
+       text-decoration:none;font-family:sans-serif"><span dir="auto">{html.escape(label)}</span></a>
     <script>
     document.getElementById('wa-btn').addEventListener('click', function() {{
       setTimeout(function() {{
