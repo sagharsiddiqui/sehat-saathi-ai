@@ -49,14 +49,14 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .emergency-box .patient-line{color:#c62828}
 button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
 .stApp{background:linear-gradient(180deg,#fdfbf5,#eef6ee)} h1{color:#14532d}
-div[data-testid="stSidebar"]{background:linear-gradient(180deg,#e8f5e9,#ffffff);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#64b5f6,#90caf9) !important;color:white !important}
+div[data-testid="stSidebar"]{background:linear-gradient(180deg,#e8f5e9,#ffffff);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important;color:white !important}
 div[data-testid="stTabs"] button{border-radius:12px 12px 0 0}
 div[data-testid="stTabs"] button[aria-selected="true"]{background:#2e7d32;color:white}
 div[data-testid="stDownloadButton"] button{border-radius:14px;background:linear-gradient(135deg,#00695c,#26a69a);color:white;font-weight:800;box-shadow:0 4px 14px rgba(20,83,45,.35)} div[data-testid="stButton"] button{border-radius:14px;border:none;background:linear-gradient(135deg,#00838f,#26c6da);color:white;box-shadow:0 4px 14px rgba(46,125,50,.35)} div[data-testid="stButton"] button:hover{transform:translateY(-2px)}
-div[data-testid="stHorizontalBlock"]>div:nth-child(1) div[data-testid="stButton"] button{background:linear-gradient(135deg,#81c784,#a5d6a7) !important}
-div[data-testid="stHorizontalBlock"]>div:nth-child(2) div[data-testid="stButton"] button{background:linear-gradient(135deg,#ffb74d,#ffcc80) !important}
-div[data-testid="stHorizontalBlock"]>div:nth-child(3) div[data-testid="stButton"] button{background:linear-gradient(135deg,#64b5f6,#90caf9) !important}
-div[data-testid="stHorizontalBlock"]>div:nth-child(4) div[data-testid="stButton"] button{background:linear-gradient(135deg,#ba68c8,#ce93d8) !important}
+div[data-testid="stHorizontalBlock"]>div:nth-child(1) div[data-testid="stButton"] button{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important}
+div[data-testid="stHorizontalBlock"]>div:nth-child(2) div[data-testid="stButton"] button{background:linear-gradient(135deg,#F59E0B,#fbbf24) !important}
+div[data-testid="stHorizontalBlock"]>div:nth-child(3) div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important}
+div[data-testid="stHorizontalBlock"]>div:nth-child(4) div[data-testid="stButton"] button{background:linear-gradient(135deg,#9CAF88,#b5c9a4) !important}
 div[data-testid="stAlert"]{border-radius:16px;border:2px solid #a5d6a7;box-shadow:0 4px 14px rgba(46,125,50,.15);font-weight:700}
 input,textarea,select{border-radius:10px !important}
 div[data-testid="stDataFrame"]{border:2px solid #2e7d32;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(46,125,50,.18)}
@@ -240,7 +240,7 @@ with st.sidebar:
 
 _lang=st.session_state.get("ui_lang","both")
 _brand="💊 صحت ساتھی" if _lang=="urdu" else "💊 Sehat Saathi AI" if _lang=="english" else "💊 Sehat Saathi AI — صحت ساتھی"
-st.markdown(f'<div style="background:linear-gradient(135deg,#14532d,#81c784,#a5d6a7);color:white;border-radius:20px;padding:0.9rem 1.4rem;margin:0.6rem 0 1rem;box-shadow:0 8px 24px rgba(20,83,45,.35)"><div style="font-size:2.2rem;font-weight:900;line-height:1.6">{_brand}</div></div>', unsafe_allow_html=True)
+st.markdown(f'<div style="background:linear-gradient(135deg,#14532d,#0E7C86,#14a3b0);color:white;border-radius:20px;padding:0.9rem 1.4rem;margin:0.6rem 0 1rem;box-shadow:0 8px 24px rgba(20,83,45,.35)"><div style="font-size:2.2rem;font-weight:900;line-height:1.6">{_brand}</div></div>', unsafe_allow_html=True)
 if _lang!="english":
     st.write("تصدیق شدہ شیڈول · اردو آواز یاد دہانی · بول کر تصدیق · خاندان کو الرٹ")
 if _lang!="urdu":
