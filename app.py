@@ -529,7 +529,7 @@ with tabs[1]:
         fam_phone = st.text_input(tr("موبائل نمبر (واٹس ایپ)  |  Cell Number (WhatsApp) *"), key="p_fam_phone")
         age, gender, conditions, phone, fam_name = 65, "", "", "", ""
         fam2_name = fam2_email = fam2_phone = ""
-        if st.form_submit_button(tr("محفوظ کریں  |  Save Patient")):
+        if st.form_submit_button(tr("محفوظ کریں  |  Save Patient"), type="primary", use_container_width=True):
             try:
                 pid = db.add_patient(con, name, age, gender, conditions, phone, fam_name, fam_email,
                                      fam_phone, fam2_name, fam2_email, fam2_phone)
