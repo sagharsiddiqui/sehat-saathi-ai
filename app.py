@@ -312,7 +312,7 @@ def render_patient_mode():
     patient = db.get_patient(con, pid)
     urdu(f"السلام علیکم، {patient['name']}!", big=True)
     urdu("یہ آپ کی آج کی دوائیں ہیں۔  |  These are your medicines for today.")
-        render_emergency_button(patient)
+    render_emergency_button(patient)
     doses = [d for d in db.list_doses(con) if d["patient_id"] == pid]
     if not doses:
         urdu("آج کوئی دوا نہیں ہے۔ آرام کریں۔", big=True)
