@@ -113,3 +113,24 @@ def alert_email_html(dose):
     صحت ساتھی — یہ خودکار الرٹ ہے، طبی مشورہ نہیں۔<br>Sehat Saathi AI — This is an automated alert, not medical advice.
   </div>
 </div></body></html>"""
+
+
+def test_email_html():
+    """Professional HTML test email in the same style as the alert email."""
+    return """<!DOCTYPE html>
+<html lang="ur"><body style="margin:0;padding:24px;background:#eef3f6;font-family:Segoe UI,Arial,sans-serif">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(20,32,43,.12)">
+  <div style="background:#1e7d32;color:#ffffff;padding:18px 22px">
+    <div style="font-size:20px;font-weight:700">✅ صحت ساتھی — ای میل ٹیسٹ</div>
+    <div style="font-size:14px;opacity:.92">Sehat Saathi AI — Email Setup Test</div>
+  </div>
+  <div style="padding:18px 22px">
+    <p style="margin:0 0 14px;font-size:15px;color:#14202b;line-height:1.7">
+      السلام علیکم! یہ صحت ساتھی کی ٹیسٹ ای میل ہے۔ ای میل الرٹ سیٹ اپ درست کام کر رہا ہے۔</p>
+    <p style="margin:0;font-size:14px;color:#5b6b7a;line-height:1.6">
+      Hello! This is a test email from Sehat Saathi AI. Your email alert setup is working correctly.</p>
+  </div>
+  <div style="padding:12px 22px;background:#f6f9fb;color:#5b6b7a;font-size:12px">
+    صحت ساتھی — یہ خودکار ٹیسٹ ای میل ہے۔<br>Sehat Saathi AI — This is an automated test email.
+  </div>
+</div></body></html>"""

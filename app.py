@@ -805,11 +805,11 @@ with tabs[5]:
         if not test_email or "@" not in test_email:
             st.error("Sahi email likhein.\n\nPlease enter a valid email address.")
         else:
-            from services.notification_service import send_email as _send_test
+            from services.notification_service import send_email as _send_test, test_email_html as _test_html
             ok, note = _send_test(test_email, "Sehat Saathi AI — Email Setup Test",
                 "السلام علیکم! یہ صحت ساتھی AI کی ٹیسٹ ای میل ہے۔ ای میل الرٹ سیٹ اپ درست کام کر رہا ہے۔\n\n"
                 "Hello! This is a test email from Sehat Saathi AI. Your email alert setup is working correctly.",
-                email_config)
+                email_config, html_body=_test_html())
             if ok:
                 st.success("ٹیسٹ ای میل بھیج دی گئی۔ ان باکس چیک کریں۔\n\nTest email sent. Please check your inbox.")
             else:
