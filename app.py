@@ -337,9 +337,10 @@ def render_patient_mode():
         elif _lang_now=="both":
             med_urdu=med_urdu+" · "+d["medicine_name"]
         if _lang_now=="both":
-            _eng=f'<div dir="ltr" style="text-align:left;min-width:40%;font-size:1.2rem;font-weight:700;line-height:1.8">{esc(d["medicine_name"])}<br>{esc(d["strength"] or "")}<br>{esc(d["dosage"] or "")}<br>{d["reminder_time"]}</div>'
-            _urd=f'<div class="patient-med">{esc(medicine_name_urdu(d["medicine_name"]))}</div>'+(f'<div class="patient-line">{esc(strength)}</div>' if strength else "")+(f'<div class="patient-line">{esc(dose_line)}</div>' if dose_line else "")+f'<div class="patient-line">{when}</div>'
-            st.markdown(f'<div class="{card_class}"><div class="patient-status">{heading} · {food}</div><div style="display:flex;flex-direction:row-reverse;justify-content:space-between;gap:2rem;width:100%"><div>{_urd}</div>{_eng}</div><div class="patient-status">{_patient_status_urdu(d["status"])}</div></div>', unsafe_allow_html=True)
+            def _row(ur,en,big=False):
+                fs="2.3rem" if big else "1.6rem"; lh="2.4" if big else "2.1"
+                return f'<div style="display:flex;justify-content:space-between;align-items:center;gap:2rem"><div dir="ltr" style="text-align:left;font-size:{fs};line-height:{lh};font-weight:800">{esc(en)}</div><div style="text-align:right;font-size:{fs};line-height:{lh};font-weight:800">{esc(ur)}</div></div>'
+            st.markdown(f'<div class="{card_class}"><div class="patient-status">{heading} · {food}</div>'+_row(medicine_name_urdu(d["medicine_name"]),d["medicine_name"],True)+_row(strength,d["strength"] or "")+_row(dose_line,d["dosage"] or "")+_row(when,d["reminder_time"])+f'<div class="patient-status">{_patient_status_urdu(d["status"])}</div></div>', unsafe_allow_html=True)
         else:
             st.markdown(
             f'<div class="{card_class}">'
