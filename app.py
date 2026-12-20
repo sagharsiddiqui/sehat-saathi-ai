@@ -336,7 +336,12 @@ def render_patient_mode():
             med_urdu=d["medicine_name"]; strength=d["strength"] or ""; dose_line=d["dosage"] or ""; when=d["reminder_time"]
         elif _lang_now=="both":
             med_urdu=med_urdu+" · "+d["medicine_name"]
-        st.markdown(
+        if _lang_now=="both":
+            _eng=f'<div dir="ltr" style="text-align:left;font-size:1.2rem;font-weight:700;line-height:1.8">{esc(d["medicine_name"])}<br>{esc(d["strength"] or "")}<br>{esc(d["dosage"] or "")}<br>{d["reminder_time"]}</div>'
+            _urd=f'<div class="patient-med">{esc(medicine_name_urdu(d["medicine_name"]))}</div>'+(f'<div class="patient-line">{esc(strength)}</div>' if strength else "")+(f'<div class="patient-line">{esc(dose_line)}</div>' if dose_line else "")+f'<div class="patient-line">{when}</div>'
+            st.markdown(f'<div class="{card_class}"><div class="patient-status">{heading} · {food}</div><div style="display:flex;justify-content:space-between;gap:1.5rem"><div>{_urd}</div>{_eng}</div><div class="patient-status">{_patient_status_urdu(d["status"])}</div></div>', unsafe_allow_html=True)
+        else:
+            st.markdown(
             f'<div class="{card_class}">'
             f'<div class="patient-status">{heading} · {food}</div>'
             f'<div class="patient-med">{esc(med_urdu)}</div>'
