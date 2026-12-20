@@ -226,7 +226,7 @@ if st.session_state.get("ack_done") is not None:
                "Thank you! Your acknowledgement was received. No further family alerts will be sent for this dose.")
 st.warning("⚠️ ڈیمو ورژن ہے — صرف ڈیمو/نقلی ڈیٹا استعمال کریں، اصل مریض کا ڈیٹا نہ ڈالیں۔\n\n"
            "Demo version — use demo/fake data only, do not enter real patient data.")
-st.info("حفاظت: AI نسخہ پڑھتی ہے لیکن دوا یا خوراک کا فیصلہ نہیں کرتی۔ نگہداشت کرنے والا ہر دوا کی تصدیق کرے۔\n\n"
+st.info("حفاظت: اے آئی نسخہ پڑھتی ہے لیکن دوا یا خوراک کا فیصلہ نہیں کرتی۔ نگہداشت کرنے والا ہر دوا کی تصدیق کرے۔\n\n"
         "Safety: AI extracts prescription text but does not prescribe or choose doses. A caregiver must verify every medicine before reminders start.")
 groq_key = secret("GROQ_API_KEY")
 if not groq_key:
@@ -902,5 +902,5 @@ with tabs[6]:
                            csv_safe(hdf).to_csv(index=False).encode(),
                            "sehat_saathi_dose_history.csv", "text/csv", key="history_csv_btn")
 
-st.caption("ہیکاتھون پروٹوٹائپ ہے۔ AI تشخیص یا خوراک کا فیصلہ نہیں کرتی — نگہداشت کرنے والے کی تصدیق ضروری ہے۔\n\n"
+st.caption("ہیکاتھون پروٹوٹائپ ہے۔ اے آئی تشخیص یا خوراک کا فیصلہ نہیں کرتی — نگہداشت کرنے والے کی تصدیق ضروری ہے۔\n\n"
            "Hackathon prototype. AI does not diagnose or decide doses — caregiver verification is required.")
