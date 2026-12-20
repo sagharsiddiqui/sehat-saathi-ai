@@ -905,6 +905,20 @@ with tabs[5]:
     else:
         st.write("No alerts yet. Simulate a missed dose to see the full escalation.")
 
+
+def make_pdf(df, title):
+    try:
+        import fitz
+        doc=fitz.open(); page=doc.new_page(); y=50
+        page.insert_text((50,y),title,fontsize=16); y+=30
+        for _,row in df.iterrows():
+            line=" | ".join(str(v) for v in row.values)
+            page.insert_text((50,y),line[:110],fontsize=9); y+=16
+            if y>780: page=doc.new_page(); y=50
+        return doc.tobytes()
+    except Exception:
+        return b""
+
 # ---------- Reports ----------
 with tabs[6]:
     st.subheader(tr("دوا کی پابندی رپورٹ  |  Adherence Report"))
@@ -942,6 +956,8 @@ with tabs[6]:
         st.bar_chart(df.set_index("Medicine")["Adherence %"])
         st.download_button(tr("رپورٹ ڈاؤن لوڈ کریں  |  Download CSV"), csv_safe(df).to_csv(index=False).encode(),
                            "sehat_saathi_adherence.csv", "text/csv", key="csv_btn")
+        st.download_button(tr("📄 رپورٹ PDF ڈاؤن لوڈ کریں  |  Download PDF Report"), make_pdf(df,"Sehat Saathi AI - Adherence Report"),
+                           "sehat_saathi_adherence.pdf", "application/pdf", key="pdf_btn")
     else:
         st.write("No dose data yet.")
     st.subheader(tr("🗂️ خوراک کی تفصیل اور وجوہات  |  Dose History & Missed Reasons"))
