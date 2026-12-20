@@ -712,17 +712,17 @@ with tabs[4]:
                                   format_func=db.missed_reason_label, key=f"reason_{d['id']}",
                                   disabled=resolved or future)
         cols = st.columns(4)
-        if cols[0].button(ftr(f"✅ دوا لے لی  |  Mark Taken #{d['id']}"), key=f"taken_{d['id']}", disabled=resolved or future):
+        if cols[0].button(tr(f"✅ دوا لے لی  |  Mark Taken #{d['id']}"), key=f"taken_{d['id']}", disabled=resolved or future):
             db.set_dose_status(con, d["id"], "Taken", "manual")
             coord.log("Monitoring Agent", "done", f"Dose #{d['id']} marked Taken.")
             st.rerun()
-        if cols[1].button(ftr(f"⏭️ نہیں لی  |  Mark Skipped #{d['id']}"), key=f"skipped_{d['id']}", disabled=resolved or future):
+        if cols[1].button(tr(f"⏭️ نہیں لی  |  Mark Skipped #{d['id']}"), key=f"skipped_{d['id']}", disabled=resolved or future):
             db.set_dose_status(con, d["id"], "Skipped", "manual", reason=reason_sel); st.rerun()
-        if cols[2].button(ftr(f"😴 بعد میں یاد دلاؤ  |  Snooze 10 min #{d['id']}"), key=f"snooze_{d['id']}", disabled=resolved or future):
+        if cols[2].button(tr(f"😴 بعد میں یاد دلاؤ  |  Snooze 10 min #{d['id']}"), key=f"snooze_{d['id']}", disabled=resolved or future):
             db.snooze_dose(con, d["id"], 10)
             coord.log("Reminder Agent", "done", f"Dose #{d['id']} snoozed 10 minutes.")
             st.rerun()
-        if cols[3].button(ftr(f"🔊 اردو آواز سنیں  |  Urdu Voice Reminder #{d['id']}"), key=f"voice_{d['id']}"):
+        if cols[3].button(tr(f"🔊 اردو آواز سنیں  |  Urdu Voice Reminder #{d['id']}"), key=f"voice_{d['id']}"):
             text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "", d["dosage"] or "", d["reminder_time"], d["instructions"] or "")
             audio, note = urdu_tts(text)
             urdu(text, big=True); st.caption(note)
