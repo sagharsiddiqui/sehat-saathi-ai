@@ -843,7 +843,7 @@ with tabs[4]:
 
 # ---------- Family Alerts ----------
 with tabs[5]:
-    st.subheader(tr("خاندان کے الرٹ اور لاگ  |  Family Alerts & Log"))
+    st.markdown('<div style="background:linear-gradient(135deg,#b71c1c,#e53935);color:white;border-radius:16px;padding:1rem 1.2rem;margin:0.6rem 0;box-shadow:0 4px 14px rgba(183,28,28,.3)"><b style="font-size:1.4rem">'+tr("خاندان کے الرٹ اور لاگ  |  Family Alerts & Log")+'</b></div>', unsafe_allow_html=True)
     st.write("ترتیب: خوراک کا وقت → یاد دہانی دوبارہ → مہلت ختم → خاندان کو الرٹ (ایپ + ای میل + واٹس ایپ) → خاندان کی تصدیق → دوسرے رابطے کو الرٹ۔ اصل نظام میں دوسرا الرٹ تب جاتا ہے جب پہلا 30 منٹ تک تصدیق نہ ہو؛ ڈیمو بٹن پورا سلسلہ فوراً دکھاتا ہے۔\n\n"
              "Flow: Dose Due → Reminder Repeated → Grace Period Over → Family Alert (in-app + email + WhatsApp) → Family Acknowledge → Second Contact. In the real system the second alert goes only if the first is not acknowledged in 30 minutes; the Simulate button shows the full ladder instantly for demo.")
     if st.button(tr("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose"), key="simulate_alerts_tab"):
