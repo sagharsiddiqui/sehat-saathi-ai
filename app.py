@@ -48,7 +48,7 @@ div[data-testid="stSidebar"] h2{line-height:2.2 !important}
 .emergency-box{direction:rtl;text-align:center;border:4px solid #c62828;border-radius:18px;padding:0.8rem;margin:1rem 0;background:rgba(198,40,40,0.10)}
 .emergency-box .patient-line{color:#c62828}
 button[kind=primary]{background:#c62828 !important;border-color:#c62828 !important}
-.stApp{background:linear-gradient(180deg,#fdfbf5,#eef6ee)} h1{color:#14532d}
+.stApp{background:linear-gradient(180deg,#F5FAFA,#e0f2f1)} h1{color:#14532d}
 div[data-testid="stSidebar"]{background:linear-gradient(180deg,#F5FAFA,#e0f2f1);border-right:3px solid #2e7d32} div[data-testid="stSidebar"] label{font-weight:800} div[data-testid="stSidebar"] div[data-testid="stButton"] button{background:linear-gradient(135deg,#3A7BD5,#5B9FE8) !important;color:white !important}
 div[data-testid="stTabs"] [data-baseweb="tab"]{border-radius:14px !important;background:#e0f2f1 !important;margin:0 4px !important;padding:0.8rem 1.2rem !important}
 div[data-testid="stTabs"] [data-baseweb="tab"][aria-selected="true"]{background:linear-gradient(135deg,#0E7C86,#14a3b0) !important;color:white !important;box-shadow:0 4px 12px rgba(14,124,134,.35)}
