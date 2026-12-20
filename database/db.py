@@ -324,11 +324,18 @@ def low_stock_medicines(con,days_threshold=3):
             out.append({**dict(r),"quantity_remaining":qty,"per_day":per_day,"days_left":round(days,1)})
     return out
 
+def _fmt_num(v):
+    try:
+        f=float(v); return str(int(f)) if f==int(f) else str(f)
+    except (TypeError,ValueError):
+        return str(v)
+
 def refill_message(item):
+    qty=_fmt_num(item['quantity_remaining']); days=_fmt_num(item['days_left'])
     return (f"⚠️ دوا ختم ہونے والی ہے: {item['patient_name']} کی {item['medicine_name']} {item.get('strength') or ''} "
-            f"صرف {item['quantity_remaining']} گولی باقی ہیں (تقریباً {item['days_left']} دن)۔ براہ کرم نئی دوا لے آئیں۔\n"
+            f"صرف {qty} گولی باقی ہیں (تقریباً {days} دن)۔ براہ کرم نئی دوا لے آئیں۔\n\n"
             f"Refill warning: {item['patient_name']}'s {item['medicine_name']} has only "
-            f"{item['quantity_remaining']} tablet(s) left (about {item['days_left']} day(s)). Please refill.")
+            f"{qty} tablet(s) left (about {days} day(s)). Please refill.")
 
 def record_refill_alerts(con,on_date=None):
     """One refill alert per medicine per day (unique dose+level+channel)."""

@@ -16,7 +16,7 @@ def follow_up_warnings(con):
         label = "ڈاکٹر سے دوبارہ ملاقات" if item["kind"] == "follow_up" else "دوا کا کورس ختم"
         out.append(
             f"🩺 {label}: {item['patient_name']} — {item['medicine_name']} "
-            f"({item['due_date']}, {when})۔ براہ کرم ڈاکٹر سے رابطہ کریں۔\n"
+            f"({item['due_date']}, {when})۔ براہ کرم ڈاکٹر سے رابطہ کریں۔\n\n"
             f"Doctor follow-up/course end: {item['patient_name']} — {item['medicine_name']} "
             f"due {item['due_date']} ({item['days_until']} day(s) from today).")
     return out
