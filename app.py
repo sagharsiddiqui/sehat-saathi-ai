@@ -230,11 +230,6 @@ with st.sidebar:
         else:
             st.write("ابھی کوئی سرگرمی نہیں ہے۔ نسخہ اپلوڈ کریں یا خوراک چھوٹنے کا ڈیمو چلائیں۔\n\nNo agent activity yet. Upload a prescription or simulate a missed dose.")
         st.divider()
-        if st.button(tr("🎬 ڈیمو شروع کریں  |  One-Click Demo Mode"), key="demo_mode_btn"):
-            pid = db.load_demo_data(con)
-            coord.log("Monitoring Agent", "done", "Demo patient and today's doses loaded.")
-            st.success(f"Demo mode loaded (Demo Patient ID {pid}).")
-            st.rerun()
         st.caption("⚠️ ایماندارانہ حد: یاد دہانی اور الرٹ کے لیے یہ ایپ یا الرٹ ورکر چلنا ضروری ہے۔\n\n"
                    "Honest limitation: reminders/alerts need this app or the alert worker running. Streamlit-only deployment cannot alert while it sleeps.")
 
