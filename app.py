@@ -208,7 +208,7 @@ with st.sidebar:
                          key="ui_lang_choice", label_visibility="collapsed", horizontal=True)
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
     st.caption(tr("موڈ منتخب کریں  |  Choose Mode"))
-    app_mode=st.radio(tr("موڈ منتخب کریں  |  Choose Mode"), [MODE_CAREGIVER, MODE_PATIENT], key="app_mode_radio", label_visibility="collapsed")
+    app_mode=st.selectbox(tr("موڈ منتخب کریں  |  Choose Mode"), [MODE_CAREGIVER, MODE_PATIENT], key="app_mode_select", label_visibility="collapsed")
 
 # ---------- Sidebar: agent activity + demo (caregiver only) ----------
 with st.sidebar:
