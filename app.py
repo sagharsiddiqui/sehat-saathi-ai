@@ -149,8 +149,14 @@ def tr(text):
     ur,en=str(text).split("  |  ",1)
     return ur.strip() if lang=="urdu" else en.strip()
 
+_orig_warning, _orig_info, _orig_success, _orig_error = st.warning, st.info, st.success, st.error
+st.warning = lambda body, *a, **k: _orig_warning(trm(body), *a, **k)
+st.info = lambda body, *a, **k: _orig_info(trm(body), *a, **k)
+st.success = lambda body, *a, **k: _orig_success(trm(body), *a, **k)
+st.error = lambda body, *a, **k: _orig_error(trm(body), *a, **k)
+
 with st.sidebar:
-    st.header(tr("زبان  |  Language"))
+    st.header("زبان | Language")
     lang_choice=st.radio("Language", ["اردو | Urdu","English","دونوں | Both"], index=2,
                          key="ui_lang_choice", label_visibility="collapsed", horizontal=True)
     st.session_state["ui_lang"]={"اردو | Urdu":"urdu","English":"english"}.get(lang_choice,"both")
