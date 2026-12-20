@@ -149,11 +149,17 @@ def tr(text):
     ur,en=str(text).split("  |  ",1)
     return ur.strip() if lang=="urdu" else en.strip()
 
-_orig_warning, _orig_info, _orig_success, _orig_error = st.warning, st.info, st.success, st.error
-st.warning = lambda body, *a, **k: _orig_warning(trm(body), *a, **k)
-st.info = lambda body, *a, **k: _orig_info(trm(body), *a, **k)
-st.success = lambda body, *a, **k: _orig_success(trm(body), *a, **k)
-st.error = lambda body, *a, **k: _orig_error(trm(body), *a, **k)
+def _lang_wrap(fn):
+    def wrapped(body, *a, **k):
+        if isinstance(body, str):
+            body = trm(tr(body))
+        return fn(body, *a, **k)
+    return wrapped
+for _fn in ["warning","info","success","error","header","subheader","caption","write","button",
+            "checkbox","text_input","number_input","text_area","expander","download_button",
+            "form_submit_button","selectbox","radio","metric","title","file_uploader","audio_input"]:
+    if hasattr(st, _fn):
+        setattr(st, _fn, _lang_wrap(getattr(st, _fn)))
 
 with st.sidebar:
     st.header("زبان | Language")
@@ -433,9 +439,9 @@ with tabs[0]:
     else:
         st.write("No unconfirmed doses right now. Load Demo Mode to see the full flow.")
     col_a, col_b = st.columns(2)
-    if col_a.button("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose", key="simulate_dashboard"):
+    if col_a.button(tr("🚨 خوراک چھوٹنے کا ڈیمو  |  Simulate Missed Dose"), key="simulate_dashboard"):
         simulate_missed()
-    if col_b.button("🔍 خوراکیں چیک کریں  |  Check Due Doses", key="check_due_btn"):
+    if col_b.button(tr("🔍 خوراکیں چیک کریں  |  Check Due Doses"), key="check_due_btn"):
         acted = check_due_and_escalate(con, email_config=email_config)
         coord.log("Family Alert Agent", "done", f"Due-dose check escalated {len(acted)} dose(s).")
         st.success(f"Checked. Escalated {len(acted)} dose(s).")
@@ -537,13 +543,13 @@ with tabs[2]:
         patient = db.get_patient(con, pid)
         uploaded = st.file_uploader("نسخے کی تصویر اپلوڈ کریں  |  Upload prescription image / PDF", type=["png", "jpg", "jpeg", "webp", "pdf", "bmp", "gif", "tiff", "heic"], key="rx_upload")
         col1, col2 = st.columns(2)
-        if col1.button("نسخہ پڑھیں  |  Extract with AI", key="extract_btn", disabled=uploaded is None):
+        if col1.button(tr("نسخہ پڑھیں  |  Extract with AI"), key="extract_btn", disabled=uploaded is None):
             coord.log("Prescription Agent", "working", "Reading prescription…")
             result = prescription_agent.extract(uploaded.getvalue(), uploaded.name, groq_key)
             st.session_state["extraction"] = result
             coord.log("Prescription Agent", "done", f"Extraction source: {result.get('source')}.")
             st.rerun()
-        if col2.button("نمونہ نسخہ استعمال کریں  |  Sample Demo", key="sample_rx_btn"):
+        if col2.button(tr("نمونہ نسخہ استعمال کریں  |  Sample Demo"), key="sample_rx_btn"):
             st.session_state["extraction"] = prescription_agent.sample()
             coord.log("Prescription Agent", "done", "Sample prescription extraction loaded for demo.")
             st.rerun()
@@ -706,17 +712,17 @@ with tabs[4]:
                                   format_func=db.missed_reason_label, key=f"reason_{d['id']}",
                                   disabled=resolved or future)
         cols = st.columns(4)
-        if cols[0].button(f"✅ دوا لے لی  |  Mark Taken #{d['id']}", key=f"taken_{d['id']}", disabled=resolved or future):
+        if cols[0].button(ftr(f"✅ دوا لے لی  |  Mark Taken #{d['id']}"), key=f"taken_{d['id']}", disabled=resolved or future):
             db.set_dose_status(con, d["id"], "Taken", "manual")
             coord.log("Monitoring Agent", "done", f"Dose #{d['id']} marked Taken.")
             st.rerun()
-        if cols[1].button(f"⏭️ نہیں لی  |  Mark Skipped #{d['id']}", key=f"skipped_{d['id']}", disabled=resolved or future):
+        if cols[1].button(ftr(f"⏭️ نہیں لی  |  Mark Skipped #{d['id']}"), key=f"skipped_{d['id']}", disabled=resolved or future):
             db.set_dose_status(con, d["id"], "Skipped", "manual", reason=reason_sel); st.rerun()
-        if cols[2].button(f"😴 بعد میں یاد دلاؤ  |  Snooze 10 min #{d['id']}", key=f"snooze_{d['id']}", disabled=resolved or future):
+        if cols[2].button(ftr(f"😴 بعد میں یاد دلاؤ  |  Snooze 10 min #{d['id']}"), key=f"snooze_{d['id']}", disabled=resolved or future):
             db.snooze_dose(con, d["id"], 10)
             coord.log("Reminder Agent", "done", f"Dose #{d['id']} snoozed 10 minutes.")
             st.rerun()
-        if cols[3].button(f"🔊 اردو آواز سنیں  |  Urdu Voice Reminder #{d['id']}", key=f"voice_{d['id']}"):
+        if cols[3].button(ftr(f"🔊 اردو آواز سنیں  |  Urdu Voice Reminder #{d['id']}"), key=f"voice_{d['id']}"):
             text = reminder_text(d["patient_name"], d["medicine_name"], d["strength"] or "", d["dosage"] or "", d["reminder_time"], d["instructions"] or "")
             audio, note = urdu_tts(text)
             urdu(text, big=True); st.caption(note)
