@@ -52,7 +52,7 @@ def urdu(text,big=False):
     # Wrap Latin/number runs in bidi isolates so mixed Urdu+English never
     # jumps to a strange position (RTL/LTR mixing fix, app-wide).
     safe = html.escape(str(text))
-    safe = re.sub(r"([A-Za-z][A-Za-z0-9 .:/\-]*[A-Za-z0-9]|[A-Za-z])",
+    safe = re.sub(r"(?<![&;A-Za-z])([A-Za-z][A-Za-z0-9 .:/\-]*[A-Za-z0-9]|[A-Za-z])(?![A-Za-z;])",
                   r'<bdi dir="ltr">\1</bdi>', safe)
     st.markdown(f'<div class="{"urdu-big" if big else "urdu"}">{safe}</div>',unsafe_allow_html=True)
 def esc(v): return html.escape(str(v or ""))
