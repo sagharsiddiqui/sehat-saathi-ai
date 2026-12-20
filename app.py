@@ -334,6 +334,8 @@ def render_patient_mode():
         heading = ("⭐ اگلی دوا" if is_next else "آج کی دوا") if _lang_now!="english" else ("⭐ Next medicine" if is_next else "Today's medicine")
         if _lang_now=="english":
             med_urdu=d["medicine_name"]; strength=d["strength"] or ""; dose_line=d["dosage"] or ""; when=d["reminder_time"]
+        elif _lang_now=="both":
+            med_urdu=med_urdu+" · "+d["medicine_name"]
         st.markdown(
             f'<div class="{card_class}">'
             f'<div class="patient-status">{heading} · {food}</div>'
