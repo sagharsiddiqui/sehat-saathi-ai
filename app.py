@@ -200,8 +200,6 @@ with st.sidebar:
     if st.button(("● " if st.session_state["app_mode"]==MODE_PATIENT else "○ ")+tr(MODE_PATIENT), key="mode_patient_btn", use_container_width=True):
         st.session_state["app_mode"]=MODE_PATIENT; st.rerun()
     app_mode=st.session_state["app_mode"]
-    st.caption("مریض موڈ بزرگ مریض کے لیے سادہ اسکرین ہے۔\n\n"
-               "Patient Mode is a simple screen for elderly patients. Caregiver Mode has all tabs and settings.")
     st.divider()
 
 # ---------- Sidebar: agent activity + demo (caregiver only) ----------
@@ -213,7 +211,7 @@ with st.sidebar:
         st.header(tr("🤖 ایجنٹ سرگرمی  |  Live Agent Activity"))
         activity = st.session_state.get("agent_activity", [])
         if activity:
-            for item in activity[-12:]:
+            for item in activity[-5:]:
                 icon = "✅" if item["status"] == "done" else "⏳" if item["status"] == "working" else "⚠️"
                 st.write(f"{icon} **{item['agent']}** · {item.get('time','')}\n\n{item['detail']}")
         else:
