@@ -465,6 +465,6 @@ def load_demo_data(con):
         day=(today_pkt()-timedelta(days=back)).isoformat()
         for sch in con.execute("SELECT s.id,s.reminder_time FROM schedules s JOIN medicines m ON m.id=s.medicine_id WHERE m.patient_id=?",(pid,)).fetchall():
             st='Taken' if back%3 else 'Skipped'
-            con.execute("INSERT OR IGNORE INTO doses(schedule_id,dose_date,reminder_time,scheduled_at,status,confirmed_at,input_method) VALUES(?,?,?,?,?,?,?)",
-                (sch["id"],day,sch["reminder_time"],f"{day} {sch['reminder_time']}:00",st,f"{day} {sch['reminder_time']}:05" if st=='Taken' else None,'manual' if st=='Taken' else None))
+            con.execute("INSERT OR IGNORE INTO doses(schedule_id,dose_date,scheduled_at,status,confirmed_at,input_method) VALUES(?,?,?,?,?,?)",
+                (sch["id"],day,f"{day} {sch['reminder_time']}:00",st,f"{day} {sch['reminder_time']}:05" if st=='Taken' else None,'manual' if st=='Taken' else None))
     con.commit(); record_refill_alerts(con); return pid
