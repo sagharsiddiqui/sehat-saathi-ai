@@ -954,12 +954,12 @@ with tabs[6]:
             "Adherence %": round(100 * r["taken"] / r["total"], 1) if r["total"] else 0,
         } for r in rows])
         st.dataframe(df, width='stretch')
-        st.bar_chart(df.set_index("Medicine")["Adherence %"])
         _dc=st.columns(2)
         _dc[0].download_button(tr("رپورٹ ڈاؤن لوڈ کریں  |  Download CSV"), csv_safe(df).to_csv(index=False).encode(),
                            "sehat_saathi_adherence.csv", "text/csv", key="csv_btn")
         _dc[1].download_button(tr("📄 رپورٹ PDF ڈاؤن لوڈ کریں  |  Download PDF Report"), make_pdf(df,"Sehat Saathi AI - Adherence Report"),
                            "sehat_saathi_adherence.pdf", "application/pdf", key="pdf_btn")
+        st.bar_chart(df.set_index("Medicine")["Adherence %"])
     else:
         st.write("No dose data yet.")
     st.subheader(tr("🗂️ خوراک کی تفصیل اور وجوہات  |  Dose History & Missed Reasons"))
