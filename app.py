@@ -215,7 +215,7 @@ with st.sidebar:
         if activity:
             for item in activity[-12:]:
                 icon = "✅" if item["status"] == "done" else "⏳" if item["status"] == "working" else "⚠️"
-                st.write(f"{icon} **{item['agent']}** — {item['detail']}")
+                st.write(f"{icon} **{item['agent']}** · {item.get('time','')}\n\n{item['detail']}")
         else:
             st.write("ابھی کوئی سرگرمی نہیں ہے۔ نسخہ اپلوڈ کریں یا خوراک چھوٹنے کا ڈیمو چلائیں۔\n\nNo agent activity yet. Upload a prescription or simulate a missed dose.")
         st.divider()
